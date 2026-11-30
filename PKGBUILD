@@ -40,10 +40,13 @@ EOF
   chmod 755 "${pkgdir}/usr/bin/${pkgname}"
 
   # Desktop launcher & icons
-  install -Dm644 "build/${pkgname}.desktop" "${pkgdir}/usr/share/applications/${pkgname}.desktop"
+  install -Dm644 "build/dev.ilamparithi.wallie.desktop" "${pkgdir}/usr/share/applications/dev.ilamparithi.wallie.desktop"
+  ln -sf "dev.ilamparithi.wallie.desktop" "${pkgdir}/usr/share/applications/${pkgname}.desktop"
   for size in 16 32 48 64 128 256 512; do
     install -Dm644 "build/icons/${size}x${size}.png" \
       "${pkgdir}/usr/share/icons/hicolor/${size}x${size}/apps/${pkgname}.png"
+    ln -sf "${pkgname}.png" \
+      "${pkgdir}/usr/share/icons/hicolor/${size}x${size}/apps/dev.ilamparithi.wallie.png"
   done
 
   # License file (Mandatory for MIT license)

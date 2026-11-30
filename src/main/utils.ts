@@ -1,5 +1,6 @@
 import { nativeImage, NativeImage, WebContents, screen, BrowserWindow, app } from 'electron';
 import path from 'node:path';
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { state } from './state';
 import { Account, DEFAULT_ACCOUNT_SETTINGS, DEFAULT_MIN_WINDOW_WIDTH, DEFAULT_MIN_WINDOW_HEIGHT } from '../shared/types';
@@ -94,9 +95,43 @@ export function getActiveWindow(): BrowserWindow | undefined {
 
 
 export function getAppIcon(size?: { width: number; height: number }): NativeImage {
-  const iconPath = path.join(__dirname, '../renderer/icon.png');
-  let icon = nativeImage.createFromPath(iconPath);
-  if (icon.isEmpty()) {
+  const candidatePaths = [
+    path.join(__dirname, '../renderer/icon.png'),
+    path.join(app.getAppPath(), 'dist/renderer/icon.png'),
+    path.join(app.getAppPath(), 'public/icon.png'),
+    path.join(app.getAppPath(), 'build/icon.png'),
+    path.join(app.getAppPath(), 'build/icons/512x512.png'),
+    path.join(process.resourcesPath || '', 'build/icons/512x512.png'),
+  ];
+  let icon: NativeImage | null = null;
+  for (const p of candidatePaths) {
+    try {
+      if (fs.existsSync(p)) {
+        const buf = fs.readFileSync(p);
+        if (buf && buf.length > 0) {
+          const img = nativeImage.createFromBuffer(buf);
+          if (!img.isEmpty()) {
+            icon = img;
+            break;
+          }
+        }
+      }
+    } catch {
+      // Continue to next candidate
+    }
+  }
+  if (!icon || icon.isEmpty()) {
+    for (const p of candidatePaths) {
+      try {
+        const img = nativeImage.createFromPath(p);
+        if (!img.isEmpty()) {
+          icon = img;
+          break;
+        }
+      } catch {}
+    }
+  }
+  if (!icon || icon.isEmpty()) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#00a884"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;
     icon = nativeImage.createFromDataURL('data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'));
   }

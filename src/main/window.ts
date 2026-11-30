@@ -192,7 +192,9 @@ export function enforceWindowMinimumSize(win?: BrowserWindow | null): void {
 export function createMainWindow() {
   const windowState = loadWindowState();
   const unblocked = !!state.globalSettings?.unblockMinWindowSize;
+  const appIcon = getAppIcon();
   state.mainWindow = new BrowserWindow({
+    icon: appIcon,
     width: windowState.width,
     height: windowState.height,
     x: windowState.x,
@@ -229,6 +231,9 @@ export function createMainWindow() {
 
   state.mainWindow.once('ready-to-show', async () => {
     console.log('Main window ready-to-show, activeAccountId:', state.activeAccountId);
+    try {
+      state.mainWindow?.setIcon(appIcon);
+    } catch {}
     enforceWindowMinimumSize(state.mainWindow);
     const startMinimized = Boolean(state.globalSettings?.startMinimized);
 

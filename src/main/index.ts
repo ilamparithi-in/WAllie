@@ -10,6 +10,7 @@ import { saveWindowStateImmediate } from './windowState';
 import { checkForWebStoreUpdates, syncAllAccountsBuiltinExtensions } from './extensions';
 import { initTheme } from './theme';
 import { startDevBridge } from './devBridge';
+import { getDesktopEntryName } from './utils';
 
 // Memory & CPU Optimization flags & Touchpad / Pinch Gestures
 app.commandLine.appendSwitch('enable-pinch');
@@ -58,7 +59,7 @@ if (process.env.SNAP_USER_COMMON) {
 }
 
 if (process.platform === 'linux') {
-  (app as any).setDesktopName('wallie');
+  (app as any).setDesktopName(getDesktopEntryName());
 }
 
 // Load initial configuration accounts and settings

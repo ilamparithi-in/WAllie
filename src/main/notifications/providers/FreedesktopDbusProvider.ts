@@ -297,10 +297,19 @@ export class FreedesktopDbusProvider implements NotificationProvider {
     }
 
     if (!iconPath) {
-      const defaultIcon = path.join(app.getAppPath(), 'public/icons/icon-512.png');
-      if (fs.existsSync(defaultIcon)) {
-        iconPath = defaultIcon;
-      } else {
+      const candidates = [
+        path.join(app.getAppPath(), 'dist/renderer/icon.png'),
+        path.join(app.getAppPath(), 'public/icon.png'),
+        path.join(app.getAppPath(), 'build/icon.png'),
+        path.join(app.getAppPath(), 'build/icons/512x512.png'),
+      ];
+      for (const p of candidates) {
+        if (fs.existsSync(p)) {
+          iconPath = p;
+          break;
+        }
+      }
+      if (!iconPath) {
         iconPath = getDesktopEntryName();
       }
     }

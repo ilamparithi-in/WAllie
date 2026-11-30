@@ -7,4 +7,4 @@ Type=Application
 Terminal=false
 Categories=Network;InstantMessaging;Chat;
 MimeType=x-scheme-handler/whatsapp;x-scheme-handler/wallie;
-StartupWMClass=wallie
+StartupWMClass=dev.ilamparithi.wallie
