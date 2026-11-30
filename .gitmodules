@@ -4,3 +4,6 @@
 [submodule "extensions/responsive-layout"]
 	path = extensions/responsive-layout
 	url = https://github.com/ilamparithi-in/WAllie-REsponsive.git
+[submodule "extensions/gif-selector"]
+	path = extensions/gif-selector
+	url = https://github.com/ilamparithi-in/WAllie-REanimated.git
