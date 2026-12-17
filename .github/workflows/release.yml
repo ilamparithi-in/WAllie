@@ -424,7 +424,9 @@ jobs:
           echo "arm64=$ARM_SNAP" >> $GITHUB_OUTPUT
 
       - name: Publish x64 Snap to Stable Channel
+        id: publish-snap-x64
         if: env.HAS_SNAP_CREDENTIALS == 'true' && steps.snaps.outputs.x64 != ''
+        continue-on-error: true
         uses: snapcore/action-publish@v1
         env:
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
@@ -433,7 +435,9 @@ jobs:
           release: candidate,stable
 
       - name: Publish ARM64 Snap to Stable Channel
+        id: publish-snap-arm64
         if: env.HAS_SNAP_CREDENTIALS == 'true' && steps.snaps.outputs.arm64 != ''
+        continue-on-error: true
         uses: snapcore/action-publish@v1
         env:
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
@@ -442,6 +446,8 @@ jobs:
           release: candidate,stable
 
       - name: Create Official GitHub Release & Upload Assets
+        id: publish-github-release
+        continue-on-error: true
         uses: softprops/action-gh-release@v3
         with:
           name: WAllie ${{ github.ref_name }}
@@ -461,10 +467,30 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Trigger Homebrew Tap Update
+        id: publish-homebrew
         if: env.HAS_HOMEBREW_TAP_TOKEN == 'true'
+        continue-on-error: true
         uses: peter-evans/repository-dispatch@v4
         with:
           token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
           repository: ilamparithi-in/homebrew-tap
           event-type: update_cask
           client-payload: '{"cask": "wallie", "tag": "${{ github.ref_name }}"}'
+
+      - name: Verify Publish Results
+        if: always()
+        run: |
+          FAILED=0
+          for step_info in \
+            "Snap x64:${{ steps.publish-snap-x64.outcome }}" \
+            "Snap ARM64:${{ steps.publish-snap-arm64.outcome }}" \
+            "GitHub Release:${{ steps.publish-github-release.outcome }}" \
+            "Homebrew Tap:${{ steps.publish-homebrew.outcome }}"; do
+            NAME="${step_info%%:*}"
+            OUTCOME="${step_info#*:}"
+            if [ "$OUTCOME" = "failure" ]; then
+              echo "::error::Publish step failed: $NAME"
+              FAILED=1
+            fi
+          done
+          exit $FAILED

@@ -430,7 +430,9 @@ jobs:
           echo "arm64=$ARM_SNAP" >> $GITHUB_OUTPUT
 
       - name: Publish x64 Snap to Edge Channel
+        id: publish-snap-x64
         if: env.HAS_SNAP_CREDENTIALS == 'true' && steps.snaps.outputs.x64 != ''
+        continue-on-error: true
         uses: snapcore/action-publish@v1
         env:
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
@@ -439,7 +441,9 @@ jobs:
           release: edge
 
       - name: Publish ARM64 Snap to Edge Channel
+        id: publish-snap-arm64
         if: env.HAS_SNAP_CREDENTIALS == 'true' && steps.snaps.outputs.arm64 != ''
+        continue-on-error: true
         uses: snapcore/action-publish@v1
         env:
           SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
@@ -448,9 +452,13 @@ jobs:
           release: edge
 
       - name: Prepare Standardized Nightly Artifacts
+        id: prepare-nightly
+        continue-on-error: true
         run: node scripts/prepare-nightly.cjs
 
       - name: Update Git Tag Pointer for Rolling Nightly
+        id: update-nightly-tag
+        continue-on-error: true
         run: |
           git tag -f nightly ${{ github.sha }}
           git push origin nightly --force
@@ -458,6 +466,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish All Platform Nightly Release Assets
+        id: publish-github-release
+        if: steps.prepare-nightly.outcome == 'success' && steps.update-nightly-tag.outcome == 'success'
+        continue-on-error: true
         uses: softprops/action-gh-release@v3
         with:
           tag_name: nightly
@@ -470,10 +481,32 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Trigger Homebrew Tap Nightly Dispatch
+        id: publish-homebrew
         if: env.HAS_HOMEBREW_TAP_TOKEN == 'true'
+        continue-on-error: true
         uses: peter-evans/repository-dispatch@v4
         with:
           token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
           repository: ilamparithi-in/homebrew-tap
           event-type: update_cask
           client-payload: '{"cask": "wallie@nightly"}'
+
+      - name: Verify Publish Results
+        if: always()
+        run: |
+          FAILED=0
+          for step_info in \
+            "Snap x64:${{ steps.publish-snap-x64.outcome }}" \
+            "Snap ARM64:${{ steps.publish-snap-arm64.outcome }}" \
+            "Prepare Nightly:${{ steps.prepare-nightly.outcome }}" \
+            "Update Nightly Tag:${{ steps.update-nightly-tag.outcome }}" \
+            "GitHub Release:${{ steps.publish-github-release.outcome }}" \
+            "Homebrew Tap:${{ steps.publish-homebrew.outcome }}"; do
+            NAME="${step_info%%:*}"
+            OUTCOME="${step_info#*:}"
+            if [ "$OUTCOME" = "failure" ]; then
+              echo "::error::Publish step failed: $NAME"
+              FAILED=1
+            fi
+          done
+          exit $FAILED
