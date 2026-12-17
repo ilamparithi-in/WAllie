@@ -2,6 +2,11 @@ import './types';
 
 let fileDragCounter = 0;
 
+function clearFileDragState(): void {
+  fileDragCounter = 0;
+  document.body?.classList.remove('wallie-file-dragging');
+}
+
 function isFileDragEvent(e: DragEvent): boolean {
   if (!e.dataTransfer) return false;
   const types = Array.from(e.dataTransfer.types || []);
@@ -112,7 +117,7 @@ export function initDragDropStabilizer(): void {
     if (!e.isTrusted) return;
     if (isFileDragEvent(e)) {
       fileDragCounter++;
-      document.body.classList.add('wallie-file-dragging');
+      document.body?.classList.add('wallie-file-dragging');
     }
   }, true);
 
@@ -120,11 +125,34 @@ export function initDragDropStabilizer(): void {
     if (!e.isTrusted) return;
     if (isFileDragEvent(e)) {
       fileDragCounter = Math.max(0, fileDragCounter - 1);
-      if (fileDragCounter === 0) {
-        document.body.classList.remove('wallie-file-dragging');
+      if (fileDragCounter === 0 || e.relatedTarget === null) {
+        clearFileDragState();
       }
     }
   }, true);
+
+  // Clear drag state in capture phase so child handlers calling stopPropagation()
+  // (e.g. WhatsApp Web's media drop handler or extensions) cannot leave wallie-file-dragging stuck.
+  window.addEventListener('drop', () => {
+    clearFileDragState();
+  }, true);
+
+  window.addEventListener('dragend', () => {
+    clearFileDragState();
+  }, true);
+
+  window.addEventListener('blur', () => {
+    clearFileDragState();
+  });
+
+  // Safety net: if any pointer/key interaction occurs after a drag was interrupted, clear stale state.
+  const clearOnInteraction = () => {
+    if (fileDragCounter > 0 || document.body?.classList.contains('wallie-file-dragging')) {
+      clearFileDragState();
+    }
+  };
+  window.addEventListener('pointerdown', clearOnInteraction, true);
+  window.addEventListener('keydown', clearOnInteraction, true);
 
   // In bubble phase, prevent default so Chromium allows the drop and won't navigate to the file
   window.addEventListener('dragover', (e: DragEvent) => {
@@ -138,8 +166,7 @@ export function initDragDropStabilizer(): void {
   }, false);
 
   window.addEventListener('drop', (e: DragEvent) => {
-    fileDragCounter = 0;
-    document.body.classList.remove('wallie-file-dragging');
+    clearFileDragState();
 
     if (!e.isTrusted || !isFileDragEvent(e)) return;
 

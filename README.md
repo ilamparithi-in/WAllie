@@ -184,7 +184,7 @@ makepkg -si
 To package WAllie as a `.deb` installer:
 ```bash
 # Generate Debian package
-npx electron-builder --linux deb
+npm run electron:build -- --linux deb
 
 # Install the package
 sudo dpkg -i dist-pack/wallie_*.deb
@@ -196,7 +196,7 @@ sudo apt install ./dist/wallie_*.deb
 To package WAllie as an `.rpm` package:
 ```bash
 # Generate RPM package
-npx electron-builder --linux rpm
+npm run electron:build -- --linux rpm
 
 # Install the package
 sudo dnf install ./dist-pack/wallie-*.rpm
@@ -206,7 +206,7 @@ sudo dnf install ./dist-pack/wallie-*.rpm
 If you prefer not to install the package system-wide:
 ```bash
 # Generate AppImage
-npx electron-builder --linux AppImage
+npm run electron:build -- --linux AppImage
 
 # Make executable and run
 chmod +x dist-pack/WAllie-*.AppImage
@@ -216,8 +216,8 @@ chmod +x dist-pack/WAllie-*.AppImage
 ### 5. Flatpak
 WAllie can be packaged as a Flatpak bundle. Ensure you have Flatpak and Flatpak Builder installed:
 ```bash
-# Build Flatpak bundle using electron-builder
-npx electron-builder --linux flatpak
+# Build Flatpak bundle
+npm run electron:build -- --linux flatpak
 
 # Run WAllie
 flatpak run dist-pack/WAllie_*.flatpak
@@ -230,16 +230,16 @@ flatpak install --user ./dist-pack/WAllie_*.flatpak
 Though made for Linux, WAllie can be built for Windows and mac as well. Use electron-builder:
 ```bash
 # Generate Windows installer
-npx electron-builder --win nsis
+npm run electron:build -- --win nsis
 
 # Or generate a portable .exe
-npx electron-builder --win portable
+npm run electron:build -- --win portable
 
 # Generate macOS installer
-npx electron-builder --mac dmg
+npm run electron:build -- --mac dmg
 
 # Or generate a macOS app
-npx electron-builder --mac zip
+npm run electron:build -- --mac zip
 ```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
