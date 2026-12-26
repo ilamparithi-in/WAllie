@@ -8,14 +8,31 @@ updates:
       day: "monday"
       time: "04:00"
       timezone: "Etc/UTC"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     commit-message:
       prefix: "chore(deps)"
       prefix-development: "chore(deps-dev)"
     groups:
-      dependencies:
+      # High-impact Electron packaging/runtime packages get their own PR
+      # so a regression or postinstall patch issue never blocks routine bumps.
+      electron:
         patterns:
-          - "*"
+          - "electron"
+          - "electron-builder"
+          - "vite-plugin-electron*"
+
+      # Routine minor/patch updates batched together into one easy-to-merge PR.
+      # Non-electron major bumps stay ungrouped so each gets its own PR.
+      minor-and-patch:
+        exclude-patterns:
+          - "electron"
+          - "electron-builder"
+          - "vite-plugin-electron*"
+        update-types:
+          - "minor"
+          - "patch"
 
   # Maintain GitHub Actions workflows
   - package-ecosystem: "github-actions"
@@ -25,6 +42,8 @@ updates:
       day: "monday"
       time: "04:00"
       timezone: "Etc/UTC"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     commit-message:
       prefix: "ci(deps)"
