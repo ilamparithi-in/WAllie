@@ -33,4 +33,6 @@ Thumbs.db
 
 # Specific error log dumps to ignore
 ADRs/error.md
-.agents
+.agents/*
+!.agents/skills/
+!.agents/skills/**
