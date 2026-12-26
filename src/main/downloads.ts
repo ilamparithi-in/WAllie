@@ -515,6 +515,122 @@ export class DownloadManager extends EventEmitter {
     return null;
   }
 
+  public getDefaultDownloadsDir(): string {
+    const defaultDir = state.globalSettings?.defaultDownloadsPath || app.getPath('downloads');
+    if (!fs.existsSync(defaultDir)) {
+      try {
+        fs.mkdirSync(defaultDir, { recursive: true });
+      } catch (err) {
+        console.error('Failed to create default downloads directory:', err);
+      }
+    }
+    return defaultDir;
+  }
+
+  public getPromptDownloadsDir(): string {
+    const defaultDir = this.getDefaultDownloadsDir();
+    const manualDir = this.lastManualDownloadPath || state.globalSettings?.lastManualDownloadPath;
+    return (manualDir && fs.existsSync(manualDir)) ? manualDir : defaultDir;
+  }
+
+  public shouldAskWhereToSave(): boolean {
+    return !!state.globalSettings?.askWhereToSaveEveryTime;
+  }
+
+  public recordManualDownloadPath(filePath?: string): void {
+    if (!filePath) return;
+    const dir = path.dirname(filePath);
+    if (dir && fs.existsSync(dir) && dir !== this.lastManualDownloadPath) {
+      this.lastManualDownloadPath = dir;
+      if (state.globalSettings) {
+        state.globalSettings.lastManualDownloadPath = dir;
+        saveSettings(state.globalSettings);
+      }
+    }
+  }
+
+  public emitDownloadProgress(payload: {
+    id: number | string;
+    filename: string;
+    savePath: string;
+    percent: number;
+    state: 'progressing' | 'completed' | 'failed' | 'cancelled';
+    receivedBytes?: number;
+    totalBytes?: number;
+  }): void {
+    state.mainWindow?.webContents.send('download:progress', payload);
+  }
+
+  public async recordCompletedDownload(params: {
+    id: number | string;
+    filename: string;
+    savePath: string;
+    fileSize: number;
+    mimeType?: string;
+    accountId?: string;
+  }): Promise<DownloadRecord> {
+    let fileHash: string | undefined;
+    if (params.fileSize <= LARGE_FILE_THRESHOLD && fs.existsSync(params.savePath)) {
+      try {
+        fileHash = await computeFileSha256(params.savePath);
+      } catch (err) {
+        console.error('[DownloadManager] Failed to hash downloaded file:', err);
+      }
+    }
+
+    const record: DownloadRecord = {
+      id: params.id,
+      filename: params.filename,
+      savePath: params.savePath,
+      fileSize: params.fileSize,
+      fileHash,
+      mimeType: params.mimeType,
+      timestamp: Date.now(),
+      accountId: params.accountId,
+      state: 'completed',
+    };
+
+    await this.addRecord(record);
+    this.emit('download-completed', record);
+    this.emitDownloadProgress({
+      id: params.id,
+      filename: params.filename,
+      savePath: params.savePath,
+      percent: 100,
+      state: 'completed',
+    });
+    return record;
+  }
+
+  public async notifyDownloadComplete(finalPath: string): Promise<void> {
+    if (state.globalSettings?.downloadNotificationsEnabled === false) {
+      return;
+    }
+    const dismissalTimeSec = typeof state.globalSettings?.notificationDismissalTime === 'number'
+      ? state.globalSettings.notificationDismissalTime
+      : 10;
+    const timeoutMs = dismissalTimeSec === -1 ? -1 : (dismissalTimeSec === 0 ? 0 : dismissalTimeSec * 1000);
+
+    await notificationManager.notify({
+      title: 'Download Complete',
+      body: `Successfully downloaded ${path.basename(finalPath)}`,
+      icon: 'document-save',
+      timeoutMs,
+      actions: [
+        { id: 'default', label: 'Open' },
+        { id: 'open', label: 'Open' },
+        { id: 'show_in_folder', label: 'Show in Folder' },
+      ],
+      onAction: (actionId) => {
+        if (actionId === 'default' || actionId === 'open') {
+          this.openDownloadedFile(finalPath);
+        } else if (actionId === 'show_in_folder') {
+          this.showItemInFolder(finalPath);
+        }
+      },
+    });
+  }
+
   public handleWillDownload(
     item: Electron.DownloadItem,
     _webContents: Electron.WebContents,
@@ -576,18 +692,8 @@ export class DownloadManager extends EventEmitter {
     }
 
     const shouldPrompt = !isExportDownload && (isContextMenu || askEveryTime || (isSecondClick && secondClickAction === 'saveAs'));
-    const defaultDir = state.globalSettings?.defaultDownloadsPath || app.getPath('downloads');
-
-    if (!fs.existsSync(defaultDir)) {
-      try {
-        fs.mkdirSync(defaultDir, { recursive: true });
-      } catch (err) {
-        console.error('Failed to create default downloads directory:', err);
-      }
-    }
-
-    const manualDir = this.lastManualDownloadPath || state.globalSettings?.lastManualDownloadPath;
-    const promptDir = (manualDir && fs.existsSync(manualDir)) ? manualDir : defaultDir;
+    const defaultDir = this.getDefaultDownloadsDir();
+    const promptDir = this.getPromptDownloadsDir();
 
     if (shouldPrompt) {
       const ext = path.extname(fileName).replace(/^\./, '');
@@ -612,14 +718,7 @@ export class DownloadManager extends EventEmitter {
 
     const recordManualPath = (filePath?: string) => {
       if (shouldPrompt && filePath) {
-        const dir = path.dirname(filePath);
-        if (dir && fs.existsSync(dir) && dir !== this.lastManualDownloadPath) {
-          this.lastManualDownloadPath = dir;
-          if (state.globalSettings) {
-            state.globalSettings.lastManualDownloadPath = dir;
-            saveSettings(state.globalSettings);
-          }
-        }
+        this.recordManualDownloadPath(filePath);
       }
     };
 
@@ -718,31 +817,7 @@ export class DownloadManager extends EventEmitter {
             showAppToast(`Revealed ${fileName} in folder.`);
           }
 
-          if (state.globalSettings?.downloadNotificationsEnabled !== false) {
-            const dismissalTimeSec = typeof state.globalSettings?.notificationDismissalTime === 'number'
-              ? state.globalSettings.notificationDismissalTime
-              : 10;
-            const timeoutMs = dismissalTimeSec === -1 ? -1 : (dismissalTimeSec === 0 ? 0 : dismissalTimeSec * 1000);
-
-            await notificationManager.notify({
-              title: 'Download Complete',
-              body: `Successfully downloaded ${path.basename(finalPath)}`,
-              icon: 'document-save',
-              timeoutMs,
-              actions: [
-                { id: 'default', label: 'Open' },
-                { id: 'open', label: 'Open' },
-                { id: 'show_in_folder', label: 'Show in Folder' },
-              ],
-              onAction: (actionId) => {
-                if (actionId === 'default' || actionId === 'open') {
-                  this.openDownloadedFile(finalPath);
-                } else if (actionId === 'show_in_folder') {
-                  this.showItemInFolder(finalPath);
-                }
-              },
-            });
-          }
+          await this.notifyDownloadComplete(finalPath);
         }
       } else if (stateName === 'cancelled') {
         this.emit('download-failed', { filename: fileName, savePath: finalPath, state: 'cancelled' });

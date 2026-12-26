@@ -19,7 +19,18 @@ function createSvgElement(node: SvgNode): SVGElement {
   return el;
 }
 
-export function showGuestToast(msg: string, url?: string): void {
+export interface GuestToastAction {
+  type: 'reload-account';
+  label: string;
+  accountId: string;
+}
+
+export function showGuestToast(
+  msg: string,
+  url?: string,
+  action?: GuestToastAction,
+  durationMs?: number
+): void {
   if (!document.body && !document.documentElement) return;
 
   let container = document.getElementById('wallie-toast-container');
@@ -70,7 +81,24 @@ export function showGuestToast(msg: string, url?: string): void {
   }
 
   const isCancelled = msg.toLowerCase().includes('cancel');
+  const isReloadAction = action?.type === 'reload-account';
   const canReopen = Boolean(isCancelled && url);
+
+  const accentBorder = isCancelled
+    ? '1px solid rgba(241, 92, 109, 0.4)'
+    : isReloadAction
+      ? '1px solid rgba(245, 158, 11, 0.45)'
+      : '1px solid rgba(0, 168, 132, 0.4)';
+  const accentBg = isCancelled
+    ? 'rgba(241, 92, 109, 0.2)'
+    : isReloadAction
+      ? 'rgba(245, 158, 11, 0.2)'
+      : 'rgba(0, 168, 132, 0.2)';
+  const accentColor = isCancelled
+    ? '#f15c6d'
+    : isReloadAction
+      ? '#f59e0b'
+      : '#00a884';
 
   const toast = document.createElement('div');
   toast.setAttribute('data-toast-msg', msg);
@@ -78,7 +106,7 @@ export function showGuestToast(msg: string, url?: string): void {
   Object.assign(toast.style, {
     background: '#1f2c34',
     color: '#e9edef',
-    border: isCancelled ? '1px solid rgba(241, 92, 109, 0.4)' : '1px solid rgba(0, 168, 132, 0.4)',
+    border: accentBorder,
     padding: '14px',
     borderRadius: '12px',
     boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
@@ -128,8 +156,8 @@ export function showGuestToast(msg: string, url?: string): void {
   // Icon box
   const iconBox = document.createElement('div');
   Object.assign(iconBox.style, {
-    background: isCancelled ? 'rgba(241, 92, 109, 0.2)' : 'rgba(0, 168, 132, 0.2)',
-    color: isCancelled ? '#f15c6d' : '#00a884',
+    background: accentBg,
+    color: accentColor,
     padding: '8px',
     borderRadius: '8px',
     display: 'flex',
@@ -148,15 +176,26 @@ export function showGuestToast(msg: string, url?: string): void {
         { tag: 'line', attrs: { x1: '9', y1: '9', x2: '15', y2: '15' } },
       ],
     })
-    : createSvgElement({
-      tag: 'svg',
-      attrs: { width: '16', height: '16', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2' },
-      children: [
-        { tag: 'path', attrs: { d: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6' } },
-        { tag: 'polyline', attrs: { points: '15 3 21 3 21 9' } },
-        { tag: 'line', attrs: { x1: '10', y1: '14', x2: '21', y2: '3' } },
-      ],
-    });
+    : isReloadAction
+      ? createSvgElement({
+        tag: 'svg',
+        attrs: { width: '16', height: '16', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2' },
+        children: [
+          { tag: 'path', attrs: { d: 'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8' } },
+          { tag: 'path', attrs: { d: 'M21 3v5h-5' } },
+          { tag: 'path', attrs: { d: 'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16' } },
+          { tag: 'path', attrs: { d: 'M8 16H3v5' } },
+        ],
+      })
+      : createSvgElement({
+        tag: 'svg',
+        attrs: { width: '16', height: '16', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2' },
+        children: [
+          { tag: 'path', attrs: { d: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6' } },
+          { tag: 'polyline', attrs: { points: '15 3 21 3 21 9' } },
+          { tag: 'line', attrs: { x1: '10', y1: '14', x2: '21', y2: '3' } },
+        ],
+      });
   iconBox.appendChild(iconSvg);
   toast.appendChild(iconBox);
 
@@ -205,6 +244,35 @@ export function showGuestToast(msg: string, url?: string): void {
     });
     hintEl.textContent = 'Click to reopen prompt';
     textCol.appendChild(hintEl);
+  }
+
+  if (isReloadAction && action) {
+    const actionBtn = document.createElement('button');
+    actionBtn.textContent = action.label;
+    Object.assign(actionBtn.style, {
+      marginTop: '8px',
+      padding: '4px 10px',
+      fontSize: '11px',
+      fontWeight: '600',
+      color: '#111b21',
+      background: '#00a884',
+      border: 'none',
+      borderRadius: '6px',
+      cursor: 'pointer',
+      transition: 'filter 0.15s',
+    });
+    actionBtn.addEventListener('mouseenter', () => {
+      actionBtn.style.filter = 'brightness(1.1)';
+    });
+    actionBtn.addEventListener('mouseleave', () => {
+      actionBtn.style.filter = 'none';
+    });
+    actionBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ipcRenderer.send('account:reload-self');
+      dismiss();
+    });
+    textCol.appendChild(actionBtn);
   }
 
   toast.appendChild(textCol);
@@ -269,7 +337,7 @@ export function showGuestToast(msg: string, url?: string): void {
   Object.assign(progressBarFill.style, {
     height: '100%',
     width: '100%',
-    background: isCancelled ? '#f15c6d' : '#00a884',
+    background: accentColor,
     transition: 'none',
   });
   progressBarTrack.appendChild(progressBarFill);
@@ -278,7 +346,7 @@ export function showGuestToast(msg: string, url?: string): void {
   toast.style.position = 'relative';
   toast.style.overflow = 'hidden';
 
-  const duration = 4500;
+  const duration = durationMs && durationMs > 0 ? durationMs : 4500;
   let startTime = Date.now();
   let animId: number | null = null;
   let isHovered = false;

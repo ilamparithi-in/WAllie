@@ -3,11 +3,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { state } from './state';
 import { DEFAULT_USER_AGENT, saveAccounts, saveSettings } from './config';
-import { isWhatsAppUrl, getTargetUrlIfLinkShim, getDomainFromUrl, isDomainTrusted, checkPermissionForAccount, getAccountById, getPreloadPath, showAppToast, getSystemDesktopFontName, getSystemDesktopMonoFontName } from './utils';
+import { isWhatsAppUrl, getTargetUrlIfLinkShim, getDomainFromUrl, isDomainTrusted, checkPermissionForAccount, getAccountById, getPreloadPath, showAppToast, registerSessionOnCompleted, getSystemDesktopFontName, getSystemDesktopMonoFontName } from './utils';
+import { isStreamVideoServiceWorkerBypass, createCooldownTracker } from './streamVideoGuard';
 import { Account, WebErrorDetails } from '../shared/types';
 import { resolveGoogleFontUrl } from '../shared/fonts';
 import { VISUAL_ZOOM_MIN, VISUAL_ZOOM_MAX, MACOS_TRAFFIC_LIGHT_POSITION } from '../shared/constants';
 import { downloadManager } from './downloads';
+import {
+  DetectedStatusMedia,
+  buildDetectAndPauseStatusMediaScript,
+  buildFetchStatusImageScript,
+  buildFetchStatusVideoChunkScript,
+  buildProbeStatusMediaMimeScript,
+  buildResumeStatusScript,
+  buildStatusFilename,
+  getExtensionFromMimeType,
+  getUniqueFilePath,
+  parseContentRangeTotal,
+} from './statusMedia';
 import { prepareExtensionForElectron, syncBuiltinExtensionsForAccount, openExtensionAuxiliaryWindow } from './extensions';
 import { createSandboxWindow } from './sandbox';
 import { updateActiveViewBounds, applyActiveViewBoundsImmediately } from './window';
@@ -402,8 +415,293 @@ export function getActiveWebContents(): Electron.WebContents | null {
   return activeView ? activeView.webContents : null;
 }
 
-export function registerContextMenu(webContents: Electron.WebContents) {
-  webContents.on('context-menu', (_event, params) => {
+async function resumeStatusIfNeeded(
+  webContents: Electron.WebContents,
+  statusMedia: DetectedStatusMedia
+): Promise<void> {
+  if (!statusMedia.pausedByUs || webContents.isDestroyed()) return;
+  try {
+    await webContents.executeJavaScript(buildResumeStatusScript(statusMedia.src));
+  } catch {
+    // Ignore if page navigated or status viewer closed
+  }
+}
+
+async function saveStatusMedia(
+  webContents: Electron.WebContents,
+  statusMedia: DetectedStatusMedia,
+  options: { forcePrompt: boolean; accountId?: string }
+): Promise<void> {
+  const isVideo = statusMedia.mediaType === 'video';
+  const mediaLabel = isVideo ? 'Video' : 'Image';
+  const shouldPrompt = options.forcePrompt || downloadManager.shouldAskWhereToSave();
+  let resumed = false;
+
+  const resumeOnce = async () => {
+    if (resumed) return;
+    resumed = true;
+    await resumeStatusIfNeeded(webContents, statusMedia);
+  };
+
+  let downloadId: number | undefined;
+  let targetPath: string | undefined;
+  let targetFilename = '';
+  let writeStream: fs.WriteStream | null = null;
+  let createdPartialFile = false;
+
+  try {
+    if (webContents.isDestroyed()) {
+      return;
+    }
+
+    const mimeHint = statusMedia.mimeHint || (
+      await webContents.executeJavaScript(buildProbeStatusMediaMimeScript(statusMedia.src, statusMedia.mediaType)).catch(() => '')
+    );
+    const initialExt = getExtensionFromMimeType(mimeHint, statusMedia.mediaType);
+    const suggestedFilename = buildStatusFilename(statusMedia.contactName, statusMedia.mediaType, initialExt);
+
+    if (shouldPrompt) {
+      const win = BrowserWindow.fromWebContents(webContents);
+      const promptDir = downloadManager.getPromptDownloadsDir();
+      const filters: Electron.FileFilter[] = isVideo
+        ? [
+            { name: 'Videos', extensions: Array.from(new Set([initialExt, 'mp4', 'webm', 'mov'])) },
+            { name: 'All Files', extensions: ['*'] },
+          ]
+        : [
+            { name: 'Images', extensions: Array.from(new Set([initialExt, 'jpg', 'jpeg', 'png', 'webp', 'gif'])) },
+            { name: 'All Files', extensions: ['*'] },
+          ];
+
+      const dialogOptions: Electron.SaveDialogOptions = {
+        title: `Save Status ${mediaLabel} As...`,
+        defaultPath: path.join(promptDir, suggestedFilename),
+        filters,
+      };
+
+      const { filePath, canceled } = win
+        ? await dialog.showSaveDialog(win, dialogOptions)
+        : await dialog.showSaveDialog(dialogOptions);
+
+      if (canceled || !filePath) {
+        return;
+      }
+
+      targetPath = filePath;
+      targetFilename = path.basename(filePath);
+      downloadManager.recordManualDownloadPath(filePath);
+    }
+
+    if (webContents.isDestroyed()) {
+      return;
+    }
+
+    if (!isVideo) {
+      const imageResult: { mimeType: string; size: number; base64: string } = await webContents.executeJavaScript(
+        buildFetchStatusImageScript(statusMedia.src)
+      );
+
+      // Blob bytes are safely in memory now; resume status right away
+      await resumeOnce();
+
+      const actualExt = getExtensionFromMimeType(imageResult.mimeType || mimeHint, 'image');
+      if (!targetPath) {
+        const finalName = buildStatusFilename(statusMedia.contactName, 'image', actualExt);
+        targetPath = getUniqueFilePath(downloadManager.getDefaultDownloadsDir(), finalName);
+        targetFilename = path.basename(targetPath);
+      }
+
+      const buffer = Buffer.from(imageResult.base64, 'base64');
+      if (buffer.length === 0) {
+        throw new Error('Status image payload was empty');
+      }
+
+      downloadId = Date.now();
+      downloadManager.emitDownloadProgress({
+        id: downloadId,
+        filename: targetFilename,
+        savePath: targetPath,
+        percent: 0,
+        state: 'progressing',
+        receivedBytes: 0,
+        totalBytes: buffer.length,
+      });
+
+      await fs.promises.writeFile(targetPath, buffer);
+
+      await downloadManager.recordCompletedDownload({
+        id: downloadId,
+        filename: targetFilename,
+        savePath: targetPath,
+        fileSize: buffer.length,
+        mimeType: imageResult.mimeType || mimeHint || `image/${actualExt}`,
+        accountId: options.accountId,
+      });
+      await downloadManager.notifyDownloadComplete(targetPath);
+      return;
+    }
+
+    // Video status: stream chunks via Range requests (WhatsApp SW returns ~1.5 MiB 206 chunks)
+    if (!targetPath) {
+      const finalName = buildStatusFilename(statusMedia.contactName, 'video', initialExt);
+      targetPath = getUniqueFilePath(downloadManager.getDefaultDownloadsDir(), finalName);
+      targetFilename = path.basename(targetPath);
+    }
+
+    const isBlobOrData = statusMedia.src.startsWith('blob:') || statusMedia.src.startsWith('data:');
+    // For /stream/video?key=..., the Service Worker serves by message key even if status advances,
+    // so resume immediately once the save location has been selected.
+    if (!isBlobOrData) {
+      await resumeOnce();
+    }
+
+    downloadId = Date.now();
+    downloadManager.emitDownloadProgress({
+      id: downloadId,
+      filename: targetFilename,
+      savePath: targetPath,
+      percent: 0,
+      state: 'progressing',
+      receivedBytes: 0,
+      totalBytes: 0,
+    });
+
+    createdPartialFile = true;
+    writeStream = fs.createWriteStream(targetPath);
+    const stream = writeStream;
+    let streamError: Error | null = null;
+    stream.on('error', (err) => {
+      streamError = err;
+    });
+
+    let offset = 0;
+    let totalBytes: number | null = null;
+    let detectedMime = mimeHint || 'video/mp4';
+
+    while (true) {
+      if (streamError) {
+        throw streamError;
+      }
+      if (webContents.isDestroyed()) {
+        throw new Error('WhatsApp view was closed while downloading status video');
+      }
+
+      const chunk: {
+        done: boolean;
+        status: number;
+        byteLength: number;
+        total: number | null;
+        contentRange?: string | null;
+        mimeType?: string;
+        base64: string;
+      } = await webContents.executeJavaScript(buildFetchStatusVideoChunkScript(statusMedia.src, offset));
+
+      if (streamError) {
+        throw streamError;
+      }
+
+      if (chunk.mimeType && chunk.mimeType !== 'application/octet-stream') {
+        detectedMime = chunk.mimeType.split(';')[0].trim().toLowerCase();
+      }
+      if (totalBytes === null) {
+        totalBytes = chunk.total ?? parseContentRangeTotal(chunk.contentRange);
+      }
+
+      if (chunk.byteLength > 0 && chunk.base64) {
+        const buf = Buffer.from(chunk.base64, 'base64');
+        const ok = stream.write(buf);
+        offset += buf.length;
+        if (!ok) {
+          await new Promise<void>((resolve, reject) => {
+            const onDrain = () => {
+              stream.removeListener('error', onError);
+              resolve();
+            };
+            const onError = (err: Error) => {
+              stream.removeListener('drain', onDrain);
+              reject(err);
+            };
+            stream.once('drain', onDrain);
+            stream.once('error', onError);
+          });
+        }
+        const percent = totalBytes && totalBytes > 0 ? Math.min(99, Math.round((offset / totalBytes) * 100)) : 0;
+        downloadManager.emitDownloadProgress({
+          id: downloadId,
+          filename: targetFilename,
+          savePath: targetPath,
+          percent,
+          state: 'progressing',
+          receivedBytes: offset,
+          totalBytes: totalBytes || 0,
+        });
+      }
+
+      if (chunk.done || chunk.byteLength === 0 || (totalBytes !== null && offset >= totalBytes)) {
+        break;
+      }
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      if (streamError) {
+        reject(streamError);
+        return;
+      }
+      const onError = (err: Error) => reject(err);
+      stream.once('error', onError);
+      stream.end(() => {
+        stream.removeListener('error', onError);
+        resolve();
+      });
+    });
+    writeStream = null;
+    createdPartialFile = false;
+
+    if (offset === 0) {
+      try {
+        if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath);
+      } catch { }
+      throw new Error('Status video payload was empty');
+    }
+
+    await downloadManager.recordCompletedDownload({
+      id: downloadId,
+      filename: targetFilename,
+      savePath: targetPath,
+      fileSize: offset,
+      mimeType: detectedMime,
+      accountId: options.accountId,
+    });
+    await downloadManager.notifyDownloadComplete(targetPath);
+  } catch (err) {
+    console.error(`Failed to save status ${statusMedia.mediaType}:`, err);
+    if (writeStream) {
+      try {
+        writeStream.destroy();
+      } catch { }
+    }
+    if (createdPartialFile && targetPath) {
+      try {
+        if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath);
+      } catch { }
+    }
+    if (downloadId !== undefined && targetPath) {
+      downloadManager.emitDownloadProgress({
+        id: downloadId,
+        filename: targetFilename || path.basename(targetPath),
+        savePath: targetPath,
+        percent: 0,
+        state: 'failed',
+      });
+    }
+    showAppToast(`Failed to save status ${statusMedia.mediaType}.`);
+  } finally {
+    await resumeOnce();
+  }
+}
+
+export function registerContextMenu(webContents: Electron.WebContents, accountId?: string) {
+  webContents.on('context-menu', async (_event, params) => {
     const menuItems: Electron.MenuItemConstructorOptions[] = [];
 
     const isEditable = params.isEditable;
@@ -412,8 +710,58 @@ export function registerContextMenu(webContents: Electron.WebContents) {
     const hasLink = !!((params.linkURL && params.linkURL.trim() !== '') ||
       (hasSelection && /^(https?:\/\/|www\.)[^\s]+$/i.test(params.selectionText.trim())));
 
-    // Image options
-    if (isImage) {
+    let statusMedia: DetectedStatusMedia | null = null;
+    if (!isEditable && !webContents.isDestroyed()) {
+      try {
+        const zoomFactor = webContents.getZoomFactor() || 1;
+        const cssX = params.x / zoomFactor;
+        const cssY = params.y / zoomFactor;
+        statusMedia = await webContents.executeJavaScript(buildDetectAndPauseStatusMediaScript(cssX, cssY));
+      } catch {
+        statusMedia = null;
+      }
+    }
+
+    if (webContents.isDestroyed()) {
+      return;
+    }
+
+    let actionSelected = false;
+
+    // Status image/video options
+    if (statusMedia) {
+      const detected = statusMedia;
+      const mediaLabel = detected.mediaType === 'video' ? 'Video' : 'Image';
+      const askEveryTime = downloadManager.shouldAskWhereToSave();
+
+      if (!askEveryTime) {
+        menuItems.push({
+          label: `Save ${mediaLabel}`,
+          click: () => {
+            actionSelected = true;
+            void saveStatusMedia(webContents, detected, { forcePrompt: false, accountId });
+          },
+        });
+      }
+
+      menuItems.push({
+        label: `Save ${mediaLabel} As...`,
+        click: () => {
+          actionSelected = true;
+          void saveStatusMedia(webContents, detected, { forcePrompt: true, accountId });
+        },
+      });
+
+      if (detected.mediaType === 'image' && isImage) {
+        menuItems.push({
+          label: 'Copy Image',
+          click: () => {
+            webContents.copyImageAt(params.x, params.y);
+          },
+        });
+      }
+    } else if (isImage) {
+      // Standard image options
       menuItems.push({
         label: 'Save Image As...',
         click: async () => {
@@ -565,6 +913,16 @@ export function registerContextMenu(webContents: Electron.WebContents) {
     const menu = Menu.buildFromTemplate(menuItems);
     menu.popup({
       window: BrowserWindow.fromWebContents(webContents) || undefined,
+      callback: () => {
+        if (statusMedia && statusMedia.pausedByUs) {
+          const detected = statusMedia;
+          setTimeout(() => {
+            if (!actionSelected) {
+              void resumeStatusIfNeeded(webContents, detected);
+            }
+          }, 80);
+        }
+      },
     });
   });
 }
@@ -714,6 +1072,8 @@ export function registerZoomShortcuts(webContents: Electron.WebContents) {
   });
 }
 
+const streamVideoBypassCooldown = createCooldownTracker(30_000);
+
 export async function createAccountView(account: Account): Promise<WebContentsView> {
   const accountSession = session.fromPartition(account.partition);
 
@@ -800,6 +1160,35 @@ export async function createAccountView(account: Account): Promise<WebContentsVi
     // Downloads Interception Handler
     accountSession.on('will-download', (_event, item, webContents) => {
       downloadManager.handleWillDownload(item, webContents, account.id);
+    });
+
+    // Detect when WhatsApp Web's /stream/video requests bypass the Service Worker
+    // (returning HTTP 404 directly from Meta's edge) and prompt the user to reload.
+    registerSessionOnCompleted(accountSession, (details) => {
+      if (!isStreamVideoServiceWorkerBypass(details)) {
+        return;
+      }
+      const targetAccount = state.accounts.find((a) => a.partition === account.partition);
+      if (!targetAccount || !streamVideoBypassCooldown.shouldTrigger(targetAccount.id)) {
+        return;
+      }
+      console.warn(
+        `[Account ${targetAccount.id}] /stream/video bypassed Service Worker (HTTP ${details.statusCode}); prompting reload.`
+      );
+      showAppToast(
+        `Video streaming interrupted for "${targetAccount.name}". Reload to restore playback.`,
+        undefined,
+        false,
+        {
+          action: {
+            type: 'reload-account',
+            label: 'Reload account',
+            accountId: targetAccount.id,
+          },
+          durationMs: 12000,
+          guestAccountId: targetAccount.id,
+        }
+      );
     });
   }
 
@@ -904,6 +1293,7 @@ export async function createAccountView(account: Account): Promise<WebContentsVi
       const hadError = state.accountErrors.has(account.id);
       state.accountErrors.delete(account.id);
       state.accountLoading.delete(account.id);
+      streamVideoBypassCooldown.reset(account.id);
 
       if (account.id === state.activeAccountId) {
         view.setVisible(true);
@@ -961,7 +1351,7 @@ export async function createAccountView(account: Account): Promise<WebContentsVi
   });
 
   registerZoomShortcuts(view.webContents);
-  registerContextMenu(view.webContents);
+  registerContextMenu(view.webContents, account.id);
 
   view.webContents.on('enter-html-full-screen', () => {
     state.isHtmlFullScreen = true;

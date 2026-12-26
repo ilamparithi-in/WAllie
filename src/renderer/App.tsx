@@ -12,6 +12,7 @@ import { useDownloads } from './hooks/useDownloads';
 import { useToasts } from './hooks/useToasts';
 import { useWindowZoom } from './hooks/useWindowZoom';
 
+import type { ToastAction } from '../shared/types';
 import type { SettingsPageType } from './types';
 
 export const App: React.FC = () => {
@@ -147,6 +148,12 @@ export const App: React.FC = () => {
   // Protocol URL prompt reopen handler
   const handleReopenPrompt = useCallback(async (url: string) => {
     window.electronAPI?.openProtocolPromptWindow?.(url);
+  }, []);
+
+  const handleToastAction = useCallback((action: ToastAction) => {
+    if (action.type === 'reload-account') {
+      window.electronAPI?.reloadAccount(action.accountId);
+    }
   }, []);
 
   // IPC Event Subscriptions for window-level actions
@@ -294,6 +301,7 @@ export const App: React.FC = () => {
         toasts={toasts}
         onDismiss={dismissToast}
         onReopen={handleReopenPrompt}
+        onAction={handleToastAction}
       />
     </div>
   );

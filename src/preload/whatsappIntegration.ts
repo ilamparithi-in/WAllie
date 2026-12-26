@@ -89,9 +89,9 @@ export function setupWhatsAppIntegration(mainWorldScript: string): void {
   }
 
   // In-app toast notification listener
-  ipcRenderer.on('toast:show', (_event: any, data: { message: string; url?: string }) => {
+  ipcRenderer.on('toast:show', (_event: any, data: { message: string; url?: string; action?: { type: 'reload-account'; label: string; accountId: string }; durationMs?: number }) => {
     if (data && data.message) {
-      showGuestToast(data.message, data.url);
+      showGuestToast(data.message, data.url, data.action, data.durationMs);
     }
   });
 

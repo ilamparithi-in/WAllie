@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { app, Notification, session } from 'electron';
 import { state } from './state';
-import { showAppToast } from './utils';
+import { showAppToast, registerSessionOnCompleted } from './utils';
 import { switchActiveAccount } from './window';
 
 const DEFAULT_PORT = 3888;
@@ -154,7 +154,7 @@ function attachSessionNetwork(sess: Electron.Session, partitionName?: string) {
     reqHeaders.set(details.id, details.requestHeaders);
   });
 
-  sess.webRequest.onCompleted((details) => {
+  registerSessionOnCompleted(sess, (details) => {
     const startTime = startTimes.get(details.id);
     startTimes.delete(details.id);
     const headers = reqHeaders.get(details.id);

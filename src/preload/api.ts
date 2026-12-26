@@ -16,10 +16,12 @@ import type {
   NativeConfirmOptions,
   NotificationHistoryExport,
   WebErrorDetails,
+  ToastAction,
+  ToastPayload,
 } from '../shared/types';
 import type { GoogleFontResolution } from '../shared/fonts';
 
-export type { WebErrorDetails };
+export type { WebErrorDetails, ToastAction, ToastPayload };
 
 export type {
   ExtensionInfo,
@@ -147,7 +149,7 @@ export interface ElectronAPI {
   signalProtocolReady: () => void;
   toggleProtocolPrompt: (isOpen: boolean) => void;
   showToast: (message: string, url?: string) => void;
-  onToastShow: (callback: (data: { message: string; url?: string }) => void) => () => void;
+  onToastShow: (callback: (data: ToastPayload) => void) => () => void;
   toggleWallieDevTools: () => void;
   onNavConfirmationActive: (callback: (isActive: boolean) => void) => () => void;
 
@@ -302,7 +304,7 @@ export const api: ElectronAPI = {
   toggleWallieDevTools: () => ipcRenderer.send('devtools:toggle-wallie'),
   showToast: (message, url) => ipcRenderer.send('toast:show', { message, url }),
   onToastShow: (callback) => {
-    const subscription = (_event: unknown, data: { message: string; url?: string }) => callback(data);
+    const subscription = (_event: unknown, data: ToastPayload) => callback(data);
     ipcRenderer.on('toast:show', subscription);
     return () => ipcRenderer.removeListener('toast:show', subscription);
   },

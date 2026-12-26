@@ -62,48 +62,42 @@ export function registerAccountHandlers(): void {
     return await loadAccountLogic(id);
   });
 
-  ipcMain.on('account:reload-active', () => {
-    const activeView = state.accountViews.get(state.activeAccountId);
-    if (activeView) {
-      console.log(`Reloading active view for account: ${state.activeAccountId}`);
-      state.accountLoading.add(state.activeAccountId);
-      state.mainWindow?.webContents.send('account:load-started', { accountId: state.activeAccountId });
+  const reloadAccountView = (accountId: string) => {
+    const view = state.accountViews.get(accountId);
+    if (!view || view.webContents.isDestroyed()) return;
 
-      const err = state.accountErrors.get(state.activeAccountId);
-      const curUrl = activeView.webContents.getURL();
-      const targetUrl = (err?.validatedURL && err.validatedURL !== 'about:blank')
-        ? err.validatedURL
-        : (curUrl && curUrl !== 'about:blank')
-          ? curUrl
-          : 'https://web.whatsapp.com';
-
-      activeView.webContents.loadURL(targetUrl).catch((loadErr) => {
-        console.warn(`[Account ${state.activeAccountId}] Reload loadURL failed:`, loadErr?.message || loadErr);
-      });
+    console.log(`Reloading view for account: ${accountId}`);
+    state.accountLoading.add(accountId);
+    if (accountId === state.activeAccountId) {
+      state.mainWindow?.webContents.send('account:load-started', { accountId });
     }
+
+    const err = state.accountErrors.get(accountId);
+    const curUrl = view.webContents.getURL();
+    const targetUrl = (err?.validatedURL && err.validatedURL !== 'about:blank')
+      ? err.validatedURL
+      : (curUrl && curUrl !== 'about:blank')
+        ? curUrl
+        : 'https://web.whatsapp.com';
+
+    view.webContents.loadURL(targetUrl).catch((loadErr) => {
+      console.warn(`[Account ${accountId}] Reload loadURL failed:`, loadErr?.message || loadErr);
+    });
+  };
+
+  ipcMain.on('account:reload-active', () => {
+    reloadAccountView(state.activeAccountId);
   });
 
   ipcMain.on('account:reload', (_event, rawId: unknown) => {
     const accountId = validate(accountIdSchema, rawId);
-    const view = state.accountViews.get(accountId);
-    if (view) {
-      console.log(`Reloading view for account: ${accountId}`);
-      state.accountLoading.add(accountId);
-      if (accountId === state.activeAccountId) {
-        state.mainWindow?.webContents.send('account:load-started', { accountId });
-      }
+    reloadAccountView(accountId);
+  });
 
-      const err = state.accountErrors.get(accountId);
-      const curUrl = view.webContents.getURL();
-      const targetUrl = (err?.validatedURL && err.validatedURL !== 'about:blank')
-        ? err.validatedURL
-        : (curUrl && curUrl !== 'about:blank')
-          ? curUrl
-          : 'https://web.whatsapp.com';
-
-      view.webContents.loadURL(targetUrl).catch((loadErr) => {
-        console.warn(`[Account ${accountId}] Reload loadURL failed:`, loadErr?.message || loadErr);
-      });
+  ipcMain.on('account:reload-self', (event) => {
+    const acc = getAccountForWebContents(event.sender);
+    if (acc) {
+      reloadAccountView(acc.id);
     }
   });
 

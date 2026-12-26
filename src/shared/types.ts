@@ -259,6 +259,19 @@ export interface AppVersionInfo {
   buildDate: string;
 }
 
+export interface ToastAction {
+  type: 'reload-account';
+  label: string;
+  accountId: string;
+}
+
+export interface ToastPayload {
+  message: string;
+  url?: string;
+  action?: ToastAction;
+  durationMs?: number;
+}
+
 declare global {
   const __APP_VERSION_INFO__: AppVersionInfo | undefined;
   const __ENABLE_DEV_BRIDGE__: boolean | undefined;

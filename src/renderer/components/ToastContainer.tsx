@@ -1,4 +1,5 @@
 import React from 'react';
+import type { ToastAction } from '../../shared/types';
 import type { ToastItem } from '../types';
 import { ToastCard } from './ToastCard';
 
@@ -6,9 +7,10 @@ interface ToastContainerProps {
   toasts: ToastItem[];
   onDismiss: (id: number) => void;
   onReopen: (url: string) => void;
+  onAction?: (action: ToastAction) => void;
 }
 
-export const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onDismiss, onReopen }) => {
+export const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onDismiss, onReopen, onAction }) => {
   if (toasts.length === 0) return null;
 
   return (
@@ -19,6 +21,7 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onDismis
           toast={toast}
           onDismiss={onDismiss}
           onReopen={onReopen}
+          onAction={onAction}
         />
       ))}
     </div>

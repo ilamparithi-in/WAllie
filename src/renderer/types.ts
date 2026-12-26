@@ -8,10 +8,14 @@ export interface DownloadState {
   totalBytes?: number;
 }
 
+import type { ToastAction } from '../shared/types';
+
 export interface ToastItem {
   id: number;
   message: string;
   url?: string;
+  action?: ToastAction;
+  durationMs?: number;
   isExiting?: boolean;
 }
 

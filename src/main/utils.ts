@@ -1,9 +1,9 @@
-import { nativeImage, NativeImage, WebContents, screen, BrowserWindow, app } from 'electron';
+import { nativeImage, NativeImage, WebContents, Session, screen, BrowserWindow, app } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { state } from './state';
-import { Account, DEFAULT_ACCOUNT_SETTINGS, DEFAULT_MIN_WINDOW_WIDTH, DEFAULT_MIN_WINDOW_HEIGHT } from '../shared/types';
+import { Account, DEFAULT_ACCOUNT_SETTINGS, DEFAULT_MIN_WINDOW_WIDTH, DEFAULT_MIN_WINDOW_HEIGHT, ToastAction, ToastPayload } from '../shared/types';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -192,10 +192,46 @@ export function getAccountForWebContents(webContents: WebContents): Account | un
   return undefined;
 }
 
+type SessionCompletedListener = (details: Electron.OnCompletedListenerDetails) => void;
+const sessionCompletedListeners = new WeakMap<Session, Set<SessionCompletedListener>>();
+
+/**
+ * Registers an `onCompleted` listener on an Electron Session without clobbering
+ * other listeners (Electron's `webRequest.onCompleted` keeps only one callback
+ * per session).
+ */
+export function registerSessionOnCompleted(sess: Session, listener: SessionCompletedListener): () => void {
+  let listeners = sessionCompletedListeners.get(sess);
+  if (!listeners) {
+    listeners = new Set();
+    sessionCompletedListeners.set(sess, listeners);
+    sess.webRequest.onCompleted((details) => {
+      const current = sessionCompletedListeners.get(sess);
+      if (!current) return;
+      for (const fn of current) {
+        try {
+          fn(details);
+        } catch (err) {
+          console.error('[webRequest] onCompleted listener threw:', err);
+        }
+      }
+    });
+  }
+  listeners.add(listener);
+  return () => {
+    listeners?.delete(listener);
+  };
+}
+
 let lastToastMessage = '';
 let lastToastTime = 0;
 
-export function showAppToast(message: string, url?: string, skipMainWindow = false): void {
+export function showAppToast(
+  message: string,
+  url?: string,
+  skipMainWindow = false,
+  options?: { action?: ToastAction; durationMs?: number; guestAccountId?: string }
+): void {
   const now = Date.now();
   if (message === lastToastMessage && now - lastToastTime < 1500) {
     return;
@@ -208,7 +244,12 @@ export function showAppToast(message: string, url?: string, skipMainWindow = fal
     state.deferredToasts.push({ message, url });
     return;
   }
-  const payload = { message, url };
+  const payload: ToastPayload = {
+    message,
+    url,
+    ...(options?.action ? { action: options.action } : {}),
+    ...(options?.durationMs ? { durationMs: options.durationMs } : {}),
+  };
   const activeView = state.accountViews.get(state.activeAccountId);
 
   // 1. Dispatch to mainWindow (for host UI, overlays, and modals)
@@ -217,8 +258,13 @@ export function showAppToast(message: string, url?: string, skipMainWindow = fal
   }
 
   // 2. Dispatch to active guest view so when activeView is visible or becomes visible upon modal close,
-  // the toast stays seamlessly on the screen without disappearing
-  if (activeView && !activeView.webContents.isDestroyed()) {
+  // the toast stays seamlessly on the screen without disappearing. If scoped to a specific account,
+  // only forward to the guest view when that exact account is active.
+  const shouldSendToActiveGuest =
+    activeView &&
+    !activeView.webContents.isDestroyed() &&
+    (!options?.guestAccountId || options.guestAccountId === state.activeAccountId);
+  if (shouldSendToActiveGuest) {
     activeView.webContents.send('toast:show', payload);
   }
 }
