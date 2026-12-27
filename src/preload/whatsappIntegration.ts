@@ -348,6 +348,21 @@ export function setupWhatsAppIntegration(mainWorldScript: string): void {
     }
   }, false);
 
+  // WhatsApp Web renders status images with WAWebImg's disableContextMenu=true,
+  // which calls preventDefault() on contextmenu and suppresses Electron's
+  // native context-menu event (unlike status videos). Stop propagation in the
+  // capture phase strictly inside the status image container so WAllie's status
+  // media context menu still opens.
+  window.addEventListener('contextmenu', (e: MouseEvent) => {
+    const target = e.target;
+    if (
+      target instanceof Element &&
+      target.closest('[data-testid="status-player-frame"] [data-testid="status-image"]')
+    ) {
+      e.stopPropagation();
+    }
+  }, true);
+
   contextBridge.exposeInMainWorld('__wallie_ipc', {
     createNotification: (data: { title: string; body: string; icon: string; tag: string; canReply?: boolean; isEdit?: boolean }) => {
       resolveIconToBase64(data.icon).then((base64Icon) => {
