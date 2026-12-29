@@ -36,15 +36,23 @@ export async function computeFileSha256(filePath: string): Promise<string> {
   });
 }
 
+export type DownloadSafetyReasonCode =
+  | 'is_directory'
+  | 'disguised_executable'
+  | 'dangerous_executable'
+  | 'io_error';
+
 /**
  * Validates file content headers and magic numbers to detect executable binaries
  * or dangerous scripts disguised as safe documents or media before launching.
  */
-export function validateFileContentSafety(filePath: string): { safe: boolean; reason?: string } {
+export function validateFileContentSafety(
+  filePath: string
+): { safe: boolean; reason?: string; reasonCode?: DownloadSafetyReasonCode } {
   try {
     const stat = fs.statSync(filePath);
     if (stat.isDirectory()) {
-      return { safe: false, reason: 'Target path is a directory' };
+      return { safe: false, reason: 'Target path is a directory', reasonCode: 'is_directory' };
     }
     const fd = fs.openSync(filePath, 'r');
     const header = Buffer.alloc(512);
@@ -75,19 +83,27 @@ export function validateFileContentSafety(filePath: string): { safe: boolean; re
 
     if (safeMediaExts.has(ext)) {
       if (isElf || isPe) {
-        return { safe: false, reason: 'Executable binary signature found in media file' };
+        return {
+          safe: false,
+          reason: 'Executable binary signature found in media file',
+          reasonCode: 'disguised_executable',
+        };
       }
     }
 
     // Direct execution of raw desktop entry or script files
     const dangerousExecutableExts = new Set(['.desktop', '.sh', '.bash', '.run', '.bin', '.elf', '.exe']);
     if (dangerousExecutableExts.has(ext) && (isScript || isElf || isPe)) {
-      return { safe: false, reason: 'Potentially dangerous executable file; please open from folder' };
+      return {
+        safe: false,
+        reason: 'Potentially dangerous executable file; please open from folder',
+        reasonCode: 'dangerous_executable',
+      };
     }
 
     return { safe: true };
   } catch (err: any) {
-    return { safe: false, reason: err.message };
+    return { safe: false, reason: err.message, reasonCode: 'io_error' };
   }
 }
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { UserPlus, Check, X } from 'lucide-react';
 import { useTheme } from './hooks/useTheme';
 import { computeNextDefaultAccountName } from './components/AddAccountModal';
@@ -7,6 +8,7 @@ import type { AccountInfo } from '../preload';
 const QUICK_EMOJIS = ['💬', '🏢', '🏠', '👥', '💼', '🔔', '🚀', '🟢', '🔵', '🔴'];
 
 export const AddAccountApp: React.FC = () => {
+  const { t } = useTranslation(['dialogs', 'common']);
   useTheme();
 
   const [accounts, setAccounts] = useState<AccountInfo[]>([]);
@@ -81,10 +83,10 @@ export const AddAccountApp: React.FC = () => {
             </div>
             <div>
               <h2 className="text-sm font-semibold text-[#e9edef]">
-                Add WhatsApp Account
+                {t('dialogs:addAccount.title')}
               </h2>
               <p className="text-[10px] text-[#8696a0]">
-                Configure name and icon for your new WhatsApp profile
+                {t('dialogs:addAccount.subtitle')}
               </p>
             </div>
           </div>
@@ -93,7 +95,7 @@ export const AddAccountApp: React.FC = () => {
             onClick={() => window.electronAPI?.closeWindow?.()}
             disabled={isSubmitting}
             className="text-[#8696a0] hover:text-[#e9edef] transition-colors p-1.5 rounded-lg hover:bg-[#202c33]"
-            title="Close"
+            title={t('common:actions.close')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -111,11 +113,11 @@ export const AddAccountApp: React.FC = () => {
                 {currentDisplayName}
               </span>
               <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-[#00a884]/20 text-[#00a884] border border-[#00a884]/30 select-none shrink-0">
-                New Profile
+                {t('dialogs:addAccount.newProfileBadge')}
               </span>
             </div>
             <span className="text-[10px] text-[#8696a0] block truncate mt-0.5">
-              Isolated session, cookies, and chat cache
+              {t('dialogs:addAccount.previewDescription')}
             </span>
           </div>
         </div>
@@ -127,9 +129,9 @@ export const AddAccountApp: React.FC = () => {
               htmlFor="add-account-name-input"
               className="text-xs font-semibold text-[#e9edef] flex items-center justify-between"
             >
-              <span>Account Name</span>
+              <span>{t('dialogs:addAccount.nameLabel')}</span>
               <span className="text-[10px] font-normal text-[#8696a0]">
-                e.g., Personal, Work, Family
+                {t('dialogs:addAccount.nameHint')}
               </span>
             </label>
             <input
@@ -148,7 +150,7 @@ export const AddAccountApp: React.FC = () => {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label htmlFor="add-account-emoji-input" className="text-xs font-semibold text-[#e9edef]">
-                Account Emoji / Icon
+                {t('dialogs:addAccount.emojiLabel')}
               </label>
               {emoji && (
                 <button
@@ -157,7 +159,7 @@ export const AddAccountApp: React.FC = () => {
                   disabled={isSubmitting}
                   className="text-[10px] text-[#8696a0] hover:text-[#e9edef] transition-colors underline"
                 >
-                  Clear Emoji
+                  {t('dialogs:addAccount.clearEmoji')}
                 </button>
               )}
             </div>
@@ -167,7 +169,7 @@ export const AddAccountApp: React.FC = () => {
                 type="text"
                 value={emoji}
                 onChange={(e) => setEmoji(e.target.value)}
-                placeholder="Emoji"
+                placeholder={t('dialogs:addAccount.emojiPlaceholder')}
                 maxLength={8}
                 disabled={isSubmitting}
                 className="bg-[#202c33] text-[#e9edef] px-2 py-1.5 rounded-lg border border-[#2c3943] text-xs outline-none focus:border-[#00a884] w-14 text-center shrink-0"
@@ -184,7 +186,7 @@ export const AddAccountApp: React.FC = () => {
                         ? 'bg-[#202c33] border border-[#00a884]/60'
                         : 'border border-transparent'
                     }`}
-                    title={`Select ${em}`}
+                    title={t('dialogs:addAccount.selectEmojiTitle', { emoji: em })}
                   >
                     {em}
                   </button>
@@ -204,10 +206,10 @@ export const AddAccountApp: React.FC = () => {
               />
               <div className="min-w-0 flex-1">
                 <span className="text-xs text-[#e9edef] font-medium block">
-                  Load account on launch
+                  {t('dialogs:addAccount.preloadLabel')}
                 </span>
                 <span className="text-[10px] text-[#8696a0] block mt-0.5 leading-relaxed">
-                  Start loading this account in the background when WAllie opens so it is ready immediately.
+                  {t('dialogs:addAccount.preloadDescription')}
                 </span>
               </div>
             </label>
@@ -223,7 +225,7 @@ export const AddAccountApp: React.FC = () => {
           disabled={isSubmitting}
           className="px-4 py-2 rounded-lg text-xs font-medium text-[#8696a0] hover:text-[#e9edef] hover:bg-[#202c33] transition-colors"
         >
-          Cancel
+          {t('common:actions.cancel')}
         </button>
         <button
           type="submit"
@@ -234,12 +236,12 @@ export const AddAccountApp: React.FC = () => {
           {isSubmitting ? (
             <>
               <div className="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin" />
-              <span>Creating...</span>
+              <span>{t('dialogs:addAccount.creating')}</span>
             </>
           ) : (
             <>
               <Check className="w-3.5 h-3.5" />
-              <span>Create Account</span>
+              <span>{t('dialogs:addAccount.createAccount')}</span>
             </>
           )}
         </button>

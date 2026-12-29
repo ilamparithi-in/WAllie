@@ -1,0 +1,128 @@
+{
+  "disclaimer": {
+    "logoAlt": "WAllie Logo",
+    "title": "Legal Disclaimer",
+    "subtitle": "WAllie - Unofficial WhatsApp Desktop Client",
+    "sections": {
+      "acceptance": {
+        "title": "1. Acceptance of Terms",
+        "body": "By using WAllie (the \"Application\"), you agree to be bound by this legal disclaimer. If you do not agree to these terms, you must immediately decline and terminate the use of this Application."
+      },
+      "unofficial": {
+        "title": "2. Unofficial Client Status",
+        "body": "WAllie is an unofficial, third-party client for WhatsApp. It is not affiliated, associated, authorized, endorsed by, or in any way officially connected with WhatsApp LLC, Meta Platforms, Inc., or any of their affiliates. The official WhatsApp service can be found at <1>https://whatsapp.com</1>. \"WhatsApp\" and all related trademarks, names, and logos are the property of Meta Platforms, Inc."
+      },
+      "liability": {
+        "title": "3. Limitation of Liability",
+        "body": "The Application is provided \"AS IS\", without warranty of any kind, express or implied. Under no circumstances shall the developer, contributors, or copyright holders of WAllie be liable for any direct, indirect, incidental, special, consequential, or punitive damages, including but not limited to:",
+        "item1": "Any issues with your connection to or availability of the WhatsApp Web service.",
+        "item2": "Data loss, corruption, or leakages.",
+        "item3": "Any damages resulting from software errors, crashes, or security vulnerabilities."
+      },
+      "tos": {
+        "title": "4. Terms of Service",
+        "body": "WAllie acts strictly as a web wrapper for the official WhatsApp Web application. The Application does not contain any automated bots, scraping scripts, spamming features, or policy-violating tools. Users are solely responsible for ensuring their usage of the application complies with WhatsApp's Terms of Service."
+      },
+      "extensions": {
+        "title": "5. Third-Party Extensions & Custom CSS",
+        "body": "WAllie allows the loading of third-party Chrome extensions and custom stylesheets (CSS). The developer of this Application has no control over, and assumes no responsibility for, the code, privacy policies, or actions of any third-party extensions or custom scripts you choose to import. You are solely responsible for verifying the safety of any custom code or extension you load."
+      }
+    },
+    "acknowledge": "I acknowledge that WAllie is an unofficial wrapper for WhatsApp Web, and I agree that the developer of this application is not responsible for any operations, actions, or consequences of my usage.",
+    "declineExit": "Decline & Exit",
+    "acceptContinue": "Accept & Continue",
+    "closeDisclaimer": "Close Disclaimer"
+  },
+  "addAccount": {
+    "title": "Add WhatsApp Account",
+    "subtitle": "Configure name and icon for your new WhatsApp profile",
+    "newProfileBadge": "New Profile",
+    "previewDescription": "Isolated session, cookies, and chat cache",
+    "nameLabel": "Account Name",
+    "nameHint": "e.g., Personal, Work, Family",
+    "emojiLabel": "Account Emoji / Icon",
+    "emojiPlaceholder": "Emoji",
+    "clearEmoji": "Clear Emoji",
+    "selectEmojiTitle": "Select {{emoji}}",
+    "preloadLabel": "Load account on launch",
+    "preloadDescription": "Start loading this account in the background when WAllie opens so it is ready immediately.",
+    "creating": "Creating...",
+    "createAccount": "Create Account"
+  },
+  "protocolPrompt": {
+    "title": "Open WhatsApp Link",
+    "warningPrefix": "Page will be reloaded:",
+    "warningBody": "Opening this external link will refresh the selected WhatsApp account. Any unsaved drafts or active calls may be lost unless saved.",
+    "warningBodyModal": "Opening this external link will refresh the selected WhatsApp account. Any unsaved drafts or active calls may be lost unless saved. If a confirmation prompt appears, you can choose whether to reload (without losing this link) or stay (cancel).",
+    "joinGroup": "Join Group/Community",
+    "groupInviteHint": "Opens the group invite preview to let you join this group chat.",
+    "directChatHint": "Opens a direct chat with the recipient.",
+    "fetchingGroup": "Fetching group details...",
+    "enlargeAvatarTitle": "Click to enlarge display picture",
+    "inviteCodeLabel": "Invite Code:",
+    "recipientLabel": "Recipient:",
+    "prefilledMessageLabel": "Prefilled Message:",
+    "requestedUriLabel": "Requested URI:",
+    "selectAccountPrompt": "Select which WhatsApp account to open this link in:",
+    "loggedIn": "Logged in",
+    "notLoggedIn": "Not logged in",
+    "defaultAccountHint": "Default account can be set in Settings > Manage Accounts",
+    "types": {
+      "groupInviteTitle": "Group Chat Invite",
+      "groupInviteBadge": "Group Invite",
+      "sendMessageTitle": "Send WhatsApp Message",
+      "sendMessageBadge": "Direct Message",
+      "externalTitle": "WhatsApp External Link",
+      "externalBadge": "External Link"
+    }
+  },
+  "avatarZoom": {
+    "defaultTitle": "Display Picture",
+    "controlsHint": "Scroll to zoom • Drag to pan • Esc to close",
+    "resetZoom": "Reset Zoom",
+    "closeEsc": "Close (Esc)",
+    "noImage": "No image provided"
+  },
+  "browserError": {
+    "certErrorMessage": "A secure connection could not be established. Check your system date and time settings.",
+    "dnsErrorMessage": "The server could not be reached. Check your internet connection or DNS settings.",
+    "offlineErrorMessage": "Make sure your computer has an active internet connection.",
+    "certErrorTitle": "Security Connection Error",
+    "connectErrorTitle": "Can't connect to WhatsApp Web",
+    "goHome": "Go to WhatsApp Web home"
+  },
+  "downloadsTracker": {
+    "progress": "{{received}} MB of {{total}} MB",
+    "downloaded": "Downloaded",
+    "clickToOpenTitle": "Click to open file",
+    "openFileTitle": "Open file",
+    "showInFolderTitle": "Show in folder",
+    "failedOrCancelled": "Download failed or cancelled"
+  },
+  "titlebar": {
+    "addAccountTooltip": "Add Account Instance",
+    "resetZoom": "Zoom level active. Click to reset to 100%",
+    "refreshWhatsApp": "Refresh WhatsApp Web",
+    "devToolsTooltip": "Toggle Developer Tools",
+    "extensions": "Extensions",
+    "notificationHistory": "Notification History",
+    "settingsTooltip": "Settings (Extensions, CSS, Storage, History)",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore",
+    "close": "Close",
+    "minimizeToTray": "Minimize to Tray"
+  },
+  "toast": {
+    "clickToReopen": "Click to reopen prompt",
+    "dismiss": "Dismiss",
+    "openingLink": "Opening link in {{name}}...",
+    "openingLinkCancelled": "Opening link cancelled"
+  },
+  "app": {
+    "loadingConfig": "Loading configurations...",
+    "reconnecting": "Reconnecting to WhatsApp Web...",
+    "connecting": "Connecting to WhatsApp Web...",
+    "acceptDisclaimerPrompt": "Please review and accept the legal disclaimer to proceed."
+  }
+}

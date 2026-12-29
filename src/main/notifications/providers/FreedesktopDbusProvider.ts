@@ -14,6 +14,7 @@ import {
   stripNotificationMarkup,
 } from '../../../shared/notificationFormatting';
 import { getDesktopEntryName } from '../../utils';
+import { mt } from '../../i18n';
 
 interface FreedesktopNotificationsInterface {
   GetCapabilities(): Promise<string[]>;
@@ -324,12 +325,12 @@ export class FreedesktopDbusProvider implements NotificationProvider {
 
     if (payload.canReply) {
       if (!actionsList.includes('inline-reply')) {
-        actionsList.push('inline-reply', 'Reply');
+        actionsList.push('inline-reply', mt('main:notifications.reply'));
       }
     }
 
     if (actionsList.length === 0) {
-      actionsList.push('default', 'Open');
+      actionsList.push('default', mt('main:notifications.actionOpen'));
     }
 
     const hints: Record<string, dbus.Variant> = {
@@ -340,7 +341,7 @@ export class FreedesktopDbusProvider implements NotificationProvider {
     if (payload.canReply) {
       const placeholder = payload.replyPlaceholder
         ? formatNotificationSummary(payload.replyPlaceholder, 256)
-        : `Reply to ${title}…`;
+        : mt('main:notifications.replyPlaceholder', { title });
       hints['x-kde-reply-placeholder-text'] = new dbus.Variant('s', placeholder);
     }
 

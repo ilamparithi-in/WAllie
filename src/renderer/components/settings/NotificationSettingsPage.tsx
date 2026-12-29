@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import {
   Bell,
   Download,
@@ -16,6 +17,7 @@ import {
 import type { AccountInfo, GlobalSettings, HistoricalNotification, NotificationHistoryExport } from '../../../shared/types';
 import { decodeHtmlEntities, tokenizeFormattedText } from '../../../shared/notificationFormatting';
 import { SettingsSelect } from './common';
+import { getActiveLocale } from '../../i18n';
 
 interface NotificationSettingsPageProps {
   accounts: AccountInfo[];
@@ -52,7 +54,7 @@ const getLocalDateKey = (timestamp: number | string): string => {
   return `${year}-${month}-${day}`;
 };
 
-const formatHeaderDate = (dateKey: string): string => {
+const formatHeaderDate = (dateKey: string, t: (key: string) => string): string => {
   const [year, month, day] = dateKey.split('-').map(Number);
   const targetDate = new Date(year, month - 1, day);
   const today = new Date();
@@ -64,7 +66,7 @@ const formatHeaderDate = (dateKey: string): string => {
     targetDate.getMonth() === today.getMonth() &&
     targetDate.getDate() === today.getDate()
   ) {
-    return 'Today';
+    return t('settings:notifications.today');
   }
 
   if (
@@ -72,10 +74,10 @@ const formatHeaderDate = (dateKey: string): string => {
     targetDate.getMonth() === yesterday.getMonth() &&
     targetDate.getDate() === yesterday.getDate()
   ) {
-    return 'Yesterday';
+    return t('settings:notifications.yesterday');
   }
 
-  return targetDate.toLocaleDateString(undefined, {
+  return targetDate.toLocaleDateString(getActiveLocale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -83,14 +85,11 @@ const formatHeaderDate = (dateKey: string): string => {
   });
 };
 
-const formatRetentionDisplay = (days?: number): string => {
-  if (days === undefined || days === 30) return '30d (Default)';
-  if (days === 0) return 'Forever';
-  if (days === 7) return '7d';
-  if (days === 90) return '90d';
-  if (days === 180) return '180d';
-  if (days === 365) return '1 year';
-  return `${days}d`;
+const formatRetentionDisplay = (days: number | undefined, t: (key: string, opts?: any) => string): string => {
+  if (days === undefined || days === 30) return t('settings:notifications.retention.default30d');
+  if (days === 0) return t('settings:notifications.retention.forever');
+  if (days === 365) return t('settings:notifications.retention.oneYear');
+  return t('settings:notifications.retention.days', { days });
 };
 
 export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> = ({
@@ -106,6 +105,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
   notificationHistory,
   filteredNotifications,
 }) => {
+  const { t, i18n } = useTranslation(['settings', 'common']);
   const [dateQuickFilter, setDateQuickFilter] = useState<DateQuickFilter>('all');
   const [selectedDate, setSelectedDate] = useState<string>(''); // YYYY-MM-DD
   const [collapsedDates, setCollapsedDates] = useState<Record<string, boolean>>({});
@@ -163,14 +163,14 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
     for (const [dateKey, items] of groupsMap.entries()) {
       result.push({
         dateKey,
-        formattedDate: formatHeaderDate(dateKey),
+        formattedDate: formatHeaderDate(dateKey, t),
         items,
       });
     }
 
     result.sort((a, b) => b.dateKey.localeCompare(a.dateKey));
     return result;
-  }, [dateFilteredNotifications]);
+  }, [dateFilteredNotifications, t, i18n.language]);
 
   // Date Pagination calculation
   const totalDatePages = Math.max(1, Math.ceil(dateGroups.length / DAYS_PER_PAGE));
@@ -285,22 +285,24 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
       {/* Subpage Intro Header */}
       <div className="flex-shrink-0 flex flex-wrap items-center justify-between gap-2">
         <p className="text-[11px] text-[#8696a0] leading-relaxed">
-          Browse, filter, search, export, or prune logs of desktop notifications, message edits, and deletions.{' '}
-          <strong className="text-[#ea4335] font-semibold">Stored unencrypted!</strong>
+          <Trans
+            i18nKey="settings:notifications.intro"
+            components={{ 1: <strong className="text-[#ea4335] font-semibold" /> }}
+          />
         </p>
         <div className="flex items-center gap-1.5 text-[10px] text-[#8696a0] bg-[#182229] px-2.5 py-1 rounded-md border border-[#222d34]">
           <History className="w-3 h-3 text-[#00a884]" />
           {globalSettings?.notificationLoggingEnabled !== false ? (
             <span>
-              Retention:{' '}
+              {t('settings:notifications.retentionLabel')}{' '}
               <strong className="text-[#e9edef] font-medium">
-                {formatRetentionDisplay(globalSettings?.notificationRetentionDays)}
+                {formatRetentionDisplay(globalSettings?.notificationRetentionDays, (k, o) => String(t(k as any, o)))}
               </strong>
             </span>
           ) : (
             <span>
-              Logging:{' '}
-              <strong className="text-[#ea4335] font-medium">Disabled</strong>
+              {t('settings:notifications.loggingLabel')}{' '}
+              <strong className="text-[#ea4335] font-medium">{t('common:status.disabled')}</strong>
             </span>
           )}
           <span>•</span>
@@ -308,7 +310,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
             onClick={() => setActivePage('general')}
             className="underline text-[#00a884] hover:text-[#00c298] transition-colors cursor-pointer"
           >
-            Configure
+            {t('settings:notifications.configure')}
           </button>
         </div>
       </div>
@@ -319,14 +321,17 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 flex-shrink-0" />
             <div>
-              Notification logging is currently disabled. Go to the{' '}
-              <button
-                onClick={() => setActivePage('general')}
-                className="underline font-semibold hover:text-[#ff5c4c] transition-colors cursor-pointer"
-              >
-                General settings page
-              </button>{' '}
-              to enable it.
+              <Trans
+                i18nKey="settings:notifications.disabledBanner"
+                components={{
+                  1: (
+                    <button
+                      onClick={() => setActivePage('general')}
+                      className="underline font-semibold hover:text-[#ff5c4c] transition-colors cursor-pointer"
+                    />
+                  ),
+                }}
+              />
             </div>
           </div>
           {handleToggleGlobalSetting && (
@@ -334,7 +339,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
               onClick={() => handleToggleGlobalSetting('notificationLoggingEnabled', true)}
               className="px-2.5 py-1 bg-[#ea4335]/20 hover:bg-[#ea4335]/30 border border-[#ea4335]/40 text-[#ea4335] hover:text-[#ff5c4c] font-semibold text-[10px] rounded transition-colors cursor-pointer flex-shrink-0"
             >
-              Enable Logging
+              {t('settings:notifications.enableLogging')}
             </button>
           )}
         </div>
@@ -344,18 +349,18 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
       <div className="flex-shrink-0 flex items-center gap-2">
         {/* Search Input */}
         <div className="relative flex-grow">
-          <Search className="w-3.5 h-3.5 text-[#667781] absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#667781] absolute start-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={notifSearch}
             onChange={(e) => setNotifSearch(e.target.value)}
-            placeholder="Search title or body..."
-            className="w-full bg-[#182229] text-[#e9edef] pl-8 pr-7 py-1.5 rounded-lg border border-[#222d34] text-[11px] outline-none focus:border-[#00a884] placeholder-[#667781] transition-colors"
+            placeholder={t('settings:notifications.searchPlaceholder')}
+            className="w-full bg-[#182229] text-[#e9edef] ps-8 pe-7 py-1.5 rounded-lg border border-[#222d34] text-[11px] outline-none focus:border-[#00a884] placeholder-[#667781] transition-colors"
           />
           {notifSearch && (
             <button
               onClick={() => setNotifSearch('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8696a0] hover:text-[#e9edef]"
+              className="absolute end-2 top-1/2 -translate-y-1/2 text-[#8696a0] hover:text-[#e9edef]"
             >
               <X className="w-3 h-3" />
             </button>
@@ -367,13 +372,13 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
           value={notifAccountFilter}
           onChange={(val) => setNotifAccountFilter(val)}
           options={[
-            { value: 'all', label: 'All Accounts' },
+            { value: 'all', label: t('settings:notifications.allAccounts') },
             ...accounts.map((acc) => ({
               value: acc.id,
               label: `${acc.emoji ? `${acc.emoji} ` : ''}${acc.name}`,
             })),
           ]}
-          ariaLabel="Filter notifications by account"
+          ariaLabel={t('settings:notifications.filterAccountAria')}
           className="w-36 flex-shrink-0"
         />
       </div>
@@ -392,7 +397,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
               : 'bg-[#202c33] text-[#8696a0] hover:text-[#e9edef] hover:bg-[#26343d]'
               }`}
           >
-            All
+            {t('settings:notifications.all')}
           </button>
           <button
             onClick={() => {
@@ -404,7 +409,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
               : 'bg-[#202c33] text-[#8696a0] hover:text-[#e9edef] hover:bg-[#26343d]'
               }`}
           >
-            Today
+            {t('settings:notifications.today')}
           </button>
           <button
             onClick={() => {
@@ -416,7 +421,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
               : 'bg-[#202c33] text-[#8696a0] hover:text-[#e9edef] hover:bg-[#26343d]'
               }`}
           >
-            Yesterday
+            {t('settings:notifications.yesterday')}
           </button>
           <button
             onClick={() => {
@@ -427,7 +432,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
               : 'bg-[#202c33] text-[#8696a0] hover:text-[#e9edef] hover:bg-[#26343d]'
               }`}
           >
-            Past 7 Days
+            {t('settings:notifications.past7Days')}
           </button>
         </div>
 
@@ -435,10 +440,10 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
         <div className="flex items-center gap-1">
           <button
             onClick={() => handleStepDate(-1)}
-            title="Previous Day"
+            title={t('settings:notifications.previousDay')}
             className="p-1 bg-[#202c33] text-[#8696a0] hover:text-[#e9edef] hover:bg-[#2a3942] rounded-md transition-colors cursor-pointer"
           >
-            <ChevronLeft className="w-3.5 h-3.5" />
+            <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-180" />
           </button>
           <div className="flex items-center gap-1.5 bg-[#202c33] border border-[#222d34] rounded-md px-2 py-0.5">
             <Calendar className="w-3 h-3 text-[#00a884]" />
@@ -458,10 +463,10 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
           </div>
           <button
             onClick={() => handleStepDate(1)}
-            title="Next Day"
+            title={t('settings:notifications.nextDay')}
             className="p-1 bg-[#202c33] text-[#8696a0] hover:text-[#e9edef] hover:bg-[#2a3942] rounded-md transition-colors cursor-pointer"
           >
-            <ChevronRight className="w-3.5 h-3.5" />
+            <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
           </button>
         </div>
 
@@ -471,10 +476,10 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
             onClick={handleExportHistory}
             disabled={notificationHistory.length === 0}
             className="px-2.5 py-1 bg-[#00a884]/15 border border-[#00a884]/40 text-[#00a884] hover:bg-[#00a884]/25 disabled:opacity-40 font-semibold rounded-md transition-colors text-[10px] flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
-            title="Export notification history as JSON"
+            title={t('settings:notifications.exportTitle')}
           >
             <Download className="w-3 h-3" />
-            <span>Export</span>
+            <span>{t('common:actions.export')}</span>
           </button>
 
           <button
@@ -486,7 +491,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
               }`}
           >
             <Trash2 className="w-3 h-3" />
-            <span>Clear...</span>
+            <span>{t('settings:notifications.clearRangeBtn')}</span>
           </button>
         </div>
       </div>
@@ -497,7 +502,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-[#ea4335]">
               <Trash2 className="w-4 h-4" />
-              <h4 className="font-semibold text-xs">Clear Notification History</h4>
+              <h4 className="font-semibold text-xs">{t('settings:notifications.clearPanelTitle')}</h4>
             </div>
             <button
               onClick={() => setShowClearPanel(false)}
@@ -516,7 +521,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                 : 'bg-[#202c33] text-[#e9edef] hover:bg-[#2a3942]'
                 }`}
             >
-              Last 24 Hours
+              {t('settings:notifications.last24h')}
             </button>
             <button
               onClick={() => setClearMode('7d')}
@@ -525,7 +530,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                 : 'bg-[#202c33] text-[#e9edef] hover:bg-[#2a3942]'
                 }`}
             >
-              Last 7 Days
+              {t('settings:notifications.last7d')}
             </button>
             <button
               onClick={() => setClearMode('30d')}
@@ -534,7 +539,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                 : 'bg-[#202c33] text-[#e9edef] hover:bg-[#2a3942]'
                 }`}
             >
-              Last Month
+              {t('settings:notifications.lastMonth')}
             </button>
             <button
               onClick={() => setClearMode('older7d')}
@@ -543,7 +548,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                 : 'bg-[#202c33] text-[#e9edef] hover:bg-[#2a3942]'
                 }`}
             >
-              Older than 7 Days
+              {t('settings:notifications.older7d')}
             </button>
             <button
               onClick={() => setClearMode('older30d')}
@@ -552,7 +557,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                 : 'bg-[#202c33] text-[#e9edef] hover:bg-[#2a3942]'
                 }`}
             >
-              Older than 30 Days
+              {t('settings:notifications.older30d')}
             </button>
             <button
               onClick={() => setClearMode('all')}
@@ -561,7 +566,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                 : 'bg-[#202c33] text-[#e9edef] hover:bg-[#2a3942]'
                 }`}
             >
-              All Time
+              {t('settings:notifications.allTime')}
             </button>
             <button
               onClick={() => setClearMode('range')}
@@ -570,7 +575,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                 : 'bg-[#202c33] text-[#e9edef] hover:bg-[#2a3942]'
                 }`}
             >
-              Custom Range
+              {t('settings:notifications.customRange')}
             </button>
           </div>
 
@@ -582,14 +587,14 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                 onChange={(e) => setClearMode(e.target.value)}
                 className="w-full bg-[#202c33] text-[#e9edef] text-xs px-2.5 py-1.5 rounded-lg border border-[#222d34] outline-none focus:border-[#ea4335] cursor-pointer"
               >
-                <option value="range">Custom Date Range (From - To)</option>
-                <option value="single">Single Specific Day</option>
+                <option value="range">{t('settings:notifications.customDateRangeOpt')}</option>
+                <option value="single">{t('settings:notifications.singleDayOpt')}</option>
               </select>
 
               {clearMode === 'range' && (
                 <div className="grid grid-cols-2 gap-2 bg-[#111b21]/60 p-2 rounded-lg border border-[#222d34]">
                   <div>
-                    <label className="text-[9px] text-[#8696a0] block mb-0.5">From Date</label>
+                    <label className="text-[9px] text-[#8696a0] block mb-0.5">{t('settings:notifications.fromDate')}</label>
                     <input
                       type="date"
                       value={clearStartDate}
@@ -598,7 +603,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] text-[#8696a0] block mb-0.5">To Date</label>
+                    <label className="text-[9px] text-[#8696a0] block mb-0.5">{t('settings:notifications.toDate')}</label>
                     <input
                       type="date"
                       value={clearEndDate}
@@ -611,7 +616,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
 
               {clearMode === 'single' && (
                 <div className="bg-[#111b21]/60 p-2 rounded-lg border border-[#222d34]">
-                  <label className="text-[9px] text-[#8696a0] block mb-0.5">Select Day to Clear</label>
+                  <label className="text-[9px] text-[#8696a0] block mb-0.5">{t('settings:notifications.selectDay')}</label>
                   <input
                     type="date"
                     value={clearStartDate}
@@ -624,9 +629,9 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
           )}
 
           <div className="bg-[#111b21]/80 border border-[#222d34] p-2.5 rounded-lg flex items-center justify-between text-[11px] text-[#8696a0]">
-            <span>Logs matching range:</span>
+            <span>{t('settings:notifications.logsMatchingRange')}</span>
             <span className="font-bold text-[#ea4335] text-xs">
-              {countToRemove} of {notificationHistory.length}
+              {t('settings:notifications.countOf', { count: countToRemove, total: notificationHistory.length })}
             </span>
           </div>
 
@@ -635,7 +640,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
               onClick={() => setShowClearPanel(false)}
               className="px-3 py-1 bg-[#202c33] hover:bg-[#2a3942] text-[#e9edef] rounded-md text-[11px] transition-colors cursor-pointer"
             >
-              Cancel
+              {t('common:actions.cancel')}
             </button>
             <button
               onClick={async () => {
@@ -650,7 +655,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
               className="px-3 py-1 bg-[#ea4335] hover:bg-[#ff5c4c] disabled:opacity-50 text-white font-semibold rounded-md text-[11px] transition-colors cursor-pointer flex items-center gap-1.5"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>Confirm Clear ({countToRemove})</span>
+              <span>{t('settings:notifications.confirmClear', { count: countToRemove })}</span>
             </button>
           </div>
         </div>
@@ -660,11 +665,12 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
       {dateGroups.length > DAYS_PER_PAGE && dateQuickFilter === 'all' && (
         <div className="flex-shrink-0 flex items-center justify-between text-[10px] text-[#8696a0] bg-[#111b21] border border-[#222d34] px-2.5 py-1 rounded-md">
           <span>
-            Days{' '}
-            {showAllPages
-              ? `1–${dateGroups.length}`
-              : `${(currentSafePage - 1) * DAYS_PER_PAGE + 1}–${Math.min(currentSafePage * DAYS_PER_PAGE, dateGroups.length)}`}{' '}
-            of {dateGroups.length}
+            {t('settings:notifications.daysRange', {
+              range: showAllPages
+                ? `1–${dateGroups.length}`
+                : `${(currentSafePage - 1) * DAYS_PER_PAGE + 1}–${Math.min(currentSafePage * DAYS_PER_PAGE, dateGroups.length)}`,
+              total: dateGroups.length,
+            })}
           </span>
           <div className="flex items-center gap-2">
             {!showAllPages && (
@@ -674,7 +680,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                   onClick={() => setDatePage((p) => Math.max(1, p - 1))}
                   className="px-1.5 py-0.5 bg-[#202c33] text-[#e9edef] rounded disabled:opacity-40 hover:bg-[#2a3942] transition-colors cursor-pointer disabled:cursor-not-allowed"
                 >
-                  ◀ Prev
+                  ◀ {t('settings:notifications.prev')}
                 </button>
                 <span>
                   {currentSafePage} / {totalDatePages}
@@ -684,7 +690,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                   onClick={() => setDatePage((p) => Math.min(totalDatePages, p + 1))}
                   className="px-1.5 py-0.5 bg-[#202c33] text-[#e9edef] rounded disabled:opacity-40 hover:bg-[#2a3942] transition-colors cursor-pointer disabled:cursor-not-allowed"
                 >
-                  Next ▶
+                  {t('settings:notifications.next')} ▶
                 </button>
               </div>
             )}
@@ -692,22 +698,22 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
               onClick={() => setShowAllPages(!showAllPages)}
               className="text-[#00a884] hover:underline font-medium cursor-pointer"
             >
-              {showAllPages ? 'Paginate Days' : 'Show All Days'}
+              {showAllPages ? t('settings:notifications.paginateDays') : t('settings:notifications.showAllDays')}
             </button>
           </div>
         </div>
       )}
 
       {/* Notification Logs List */}
-      <div className="flex-grow overflow-y-auto space-y-3 pr-1 pb-4">
+      <div className="flex-grow overflow-y-auto space-y-3 pe-1 pb-4">
         {visibleDateGroups.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center text-[#8696a0]">
             <Bell className="w-10 h-10 mb-2.5 text-[#202c33]" />
-            <p className="font-semibold text-[#d1d7db] mb-0.5 text-xs">No Notification Logs</p>
+            <p className="font-semibold text-[#d1d7db] mb-0.5 text-xs">{t('settings:notifications.noLogsTitle')}</p>
             <p className="text-[10px] max-w-[220px] leading-normal">
               {notifSearch || notifAccountFilter !== 'all' || dateQuickFilter !== 'all'
-                ? 'No logs match your selected filter'
-                : 'Desktop alerts are logged here'}
+                ? t('settings:notifications.noLogsFiltered')
+                : t('settings:notifications.noLogsEmpty')}
             </p>
           </div>
         ) : (
@@ -726,7 +732,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                 >
                   <div className="flex items-center gap-1.5">
                     {isCollapsed ? (
-                      <ChevronRight className="w-3.5 h-3.5 text-[#8696a0]" />
+                      <ChevronRight className="w-3.5 h-3.5 text-[#8696a0] rtl:rotate-180" />
                     ) : (
                       <ChevronDown className="w-3.5 h-3.5 text-[#00a884]" />
                     )}
@@ -734,20 +740,20 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                     <span className="font-semibold text-xs text-[#e9edef]">{group.formattedDate}</span>
                   </div>
                   <span className="bg-[#111b21] text-[#00a884] text-[9px] font-bold px-2 py-0.5 rounded-full border border-[#222d34]">
-                    {group.items.length} {group.items.length === 1 ? 'log' : 'logs'}
+                    {t('settings:notifications.logCount', { count: group.items.length })}
                   </span>
                 </div>
 
                 {/* Date Section Items */}
                 {!isCollapsed && (
-                  <div className="space-y-1.5 pl-1">
+                  <div className="space-y-1.5 ps-1">
                     {displayedItems.map((notif: any, idx: number) => {
                       const ms = getEntryTimestampMs(notif);
                       const date = new Date(ms || Date.now());
-                      const timeStr = notif.displayTime || date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                      const timeStr = notif.displayTime || date.toLocaleTimeString(getActiveLocale(), { hour: '2-digit', minute: '2-digit' });
                       const displayName = notif.type === 'message'
-                        ? (notif.sender?.displayName || 'Unknown')
-                        : (notif.type === 'system_event' ? 'System Notification' : 'Notification');
+                        ? (notif.sender?.displayName || t('settings:notifications.unknownSender'))
+                        : (notif.type === 'system_event' ? t('settings:notifications.systemNotification') : t('settings:notifications.genericNotification'));
                       const avatar = notif.type === 'message' ? notif.sender?.avatarUrl : undefined;
                       const bodyText = notif.type === 'message'
                         ? (notif.content?.type === 'text' ? notif.content.body : '')
@@ -819,10 +825,10 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                                 {notif.flags?.isEdited && (
                                   <span
                                     className="bg-[#202c33] text-[#00a884] font-medium text-[8px] px-1.5 py-0.5 rounded-md border border-[#222d34] flex items-center gap-1"
-                                    title="Edited message"
+                                    title={t('settings:notifications.editedTitle')}
                                   >
                                     <Pencil className="w-2.5 h-2.5" />
-                                    <span>Edited</span>
+                                    <span>{t('settings:notifications.edited')}</span>
                                   </span>
                                 )}
                                 <span className="text-[9px] text-[#8696a0]">
@@ -849,7 +855,7 @@ export const NotificationSettingsPage: React.FC<NotificationSettingsPageProps> =
                         }
                         className="w-full py-1 text-[10px] text-[#00a884] bg-[#182229] hover:bg-[#202c33] border border-[#222d34] rounded-lg transition-colors font-medium cursor-pointer"
                       >
-                        Show {remainingCount} more logs for {group.formattedDate}
+                        {t('settings:notifications.showMore', { count: remainingCount, date: group.formattedDate })}
                       </button>
                     )}
                   </div>

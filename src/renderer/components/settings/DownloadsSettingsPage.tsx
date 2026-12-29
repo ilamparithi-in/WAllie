@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SettingsToggle } from './common';
 import {
   Download,
@@ -21,9 +22,10 @@ export const DownloadsSettingsPage: React.FC<DownloadsSettingsPageProps> = ({
   globalSettings,
   handleToggleGlobalSetting,
 }) => {
+  const { t } = useTranslation(['settings', 'common']);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
-  const defaultFolder = globalSettings?.defaultDownloadsPath || 'Default System Downloads';
+  const defaultFolder = globalSettings?.defaultDownloadsPath || t('settings:downloads.defaultSystemDownloads');
   const askEveryTime = !!globalSettings?.askWhereToSaveEveryTime;
   const secondClickAction: FileSecondClickAction = globalSettings?.fileSecondClickAction || 'open';
   const notifEnabled = globalSettings?.downloadNotificationsEnabled !== false;
@@ -40,7 +42,7 @@ export const DownloadsSettingsPage: React.FC<DownloadsSettingsPageProps> = ({
       const selected = await window.electronAPI.chooseDownloadsFolder();
       if (selected) {
         await handleToggleGlobalSetting('defaultDownloadsPath', selected);
-        showTemporaryFeedback(`Downloads location set to ${selected}`);
+        showTemporaryFeedback(t('settings:downloads.locationSet', { path: selected }));
       }
     } catch (err) {
       console.error('Failed to choose downloads folder:', err);
@@ -50,7 +52,7 @@ export const DownloadsSettingsPage: React.FC<DownloadsSettingsPageProps> = ({
   const handleResetFolder = async () => {
     // Empty string triggers default app.getPath('downloads') in main process
     await handleToggleGlobalSetting('defaultDownloadsPath', '');
-    showTemporaryFeedback('Downloads location reset to default system folder.');
+    showTemporaryFeedback(t('settings:downloads.locationReset'));
   };
 
   const handleOpenFolder = async () => {
@@ -76,24 +78,24 @@ export const DownloadsSettingsPage: React.FC<DownloadsSettingsPageProps> = ({
   }[] = [
     {
       id: 'open',
-      title: 'Open file in default app',
-      description: 'Directly launches the downloaded file using your system viewer without re-downloading.',
-      badge: 'Recommended',
+      title: t('settings:downloads.options.open.title'),
+      description: t('settings:downloads.options.open.description'),
+      badge: t('settings:downloads.recommended'),
     },
     {
       id: 'showInFolder',
-      title: 'Show in folder',
-      description: 'Highlights and reveals the downloaded file inside your file manager.',
+      title: t('settings:downloads.options.showInFolder.title'),
+      description: t('settings:downloads.options.showInFolder.description'),
     },
     {
       id: 'saveAs',
-      title: 'Always show Save As dialog',
-      description: 'Prompts you with a save dialog to select where to store the copy.',
+      title: t('settings:downloads.options.saveAs.title'),
+      description: t('settings:downloads.options.saveAs.description'),
     },
     {
       id: 'download',
-      title: 'Download again',
-      description: 'Standard browser behavior: re-downloads the file into your downloads folder.',
+      title: t('settings:downloads.options.download.title'),
+      description: t('settings:downloads.options.download.description'),
     },
   ];
 
@@ -103,10 +105,10 @@ export const DownloadsSettingsPage: React.FC<DownloadsSettingsPageProps> = ({
       <div>
         <h3 className="text-sm font-semibold text-[#e9edef] border-b border-[#222d34] pb-2 flex items-center gap-2">
           <Download className="w-4 h-4 text-[#00a884]" />
-          <span>Download Manager</span>
+          <span>{t('settings:downloads.title')}</span>
         </h3>
         <p className="text-[11px] text-[#8696a0] mt-1.5 leading-relaxed">
-          Configure default save destinations, prompt preferences, and smart file click actions for WhatsApp attachments.
+          {t('settings:downloads.description')}
         </p>
       </div>
 
@@ -121,12 +123,12 @@ export const DownloadsSettingsPage: React.FC<DownloadsSettingsPageProps> = ({
       <div className="space-y-3">
         <h4 className="text-xs font-semibold text-[#8696a0] uppercase tracking-wider flex items-center gap-1.5">
           <Folder className="w-3.5 h-3.5 text-[#00a884]" />
-          <span>Default Download Location</span>
+          <span>{t('settings:downloads.defaultLocationTitle')}</span>
         </h4>
 
         <div className="p-3 bg-[#111b21] border border-[#222d34] rounded-lg space-y-3">
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-mono text-[11px] text-[#00a884] bg-[#202c33] px-2.5 py-1.5 rounded flex-1 truncate border border-[#222d34]/60" title={defaultFolder}>
+            <span dir="ltr" className="font-mono text-[11px] text-[#00a884] bg-[#202c33] px-2.5 py-1.5 rounded flex-1 truncate border border-[#222d34]/60 text-start" title={defaultFolder}>
               {defaultFolder}
             </span>
           </div>
@@ -137,7 +139,7 @@ export const DownloadsSettingsPage: React.FC<DownloadsSettingsPageProps> = ({
               className="px-3 py-1.5 bg-[#00a884] hover:bg-[#00c298] text-[#111b21] font-semibold text-xs rounded transition-all flex items-center gap-1.5 shadow-sm active:scale-95"
             >
               <FolderOpen className="w-3.5 h-3.5" />
-              <span>Change Folder...</span>
+              <span>{t('settings:downloads.changeFolder')}</span>
             </button>
 
             <button
@@ -145,17 +147,17 @@ export const DownloadsSettingsPage: React.FC<DownloadsSettingsPageProps> = ({
               className="px-3 py-1.5 bg-[#202c33] hover:bg-[#2a3942] text-[#e9edef] text-xs rounded border border-[#222d34] transition-colors flex items-center gap-1.5"
             >
               <ExternalLink className="w-3.5 h-3.5 text-[#8696a0]" />
-              <span>Open in File Manager</span>
+              <span>{t('settings:downloads.openInFileManager')}</span>
             </button>
 
             {globalSettings?.defaultDownloadsPath && (
               <button
                 onClick={handleResetFolder}
                 className="px-2.5 py-1.5 text-[#8696a0] hover:text-[#e9edef] hover:bg-[#202c33] text-xs rounded transition-colors flex items-center gap-1"
-                title="Reset to default system Downloads folder"
+                title={t('settings:downloads.resetTitle')}
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset</span>
+                <span>{t('common:actions.reset')}</span>
               </button>
             )}
           </div>
@@ -166,37 +168,37 @@ export const DownloadsSettingsPage: React.FC<DownloadsSettingsPageProps> = ({
       <div className="space-y-3">
         <h4 className="text-xs font-semibold text-[#8696a0] uppercase tracking-wider flex items-center gap-1.5">
           <FileCheck className="w-3.5 h-3.5 text-[#00a884]" />
-          <span>Download Preferences</span>
+          <span>{t('settings:downloads.preferencesTitle')}</span>
         </h4>
 
         <div className="space-y-2">
           {/* Ask every time toggle */}
           <div className="flex items-center justify-between gap-4 p-3 bg-[#111b21] border border-[#222d34] rounded-lg">
-            <div className="flex-1 min-w-0 pr-2">
-              <div className="font-medium text-[#e9edef] text-xs">Ask where to save each file before downloading</div>
+            <div className="flex-1 min-w-0 pe-2">
+              <div className="font-medium text-[#e9edef] text-xs">{t('settings:downloads.askEveryTimeLabel')}</div>
               <div className="text-[10px] text-[#8696a0] mt-0.5">
-                Always show a "Save As" dialog to choose custom filename and destination. (Message context menu "Download" always prompts Save As).
+                {t('settings:downloads.askEveryTimeDesc')}
               </div>
             </div>
             <SettingsToggle
               checked={askEveryTime}
               onChange={(checked) => handleToggleGlobalSetting('askWhereToSaveEveryTime', checked)}
-              ariaLabel="Ask where to save each file before downloading"
+              ariaLabel={t('settings:downloads.askEveryTimeLabel')}
             />
           </div>
 
           {/* Download notifications toggle */}
           <div className="flex items-center justify-between gap-4 p-3 bg-[#111b21] border border-[#222d34] rounded-lg">
-            <div className="flex-1 min-w-0 pr-2">
-              <div className="font-medium text-[#e9edef] text-xs">Show desktop notification when download completes</div>
+            <div className="flex-1 min-w-0 pe-2">
+              <div className="font-medium text-[#e9edef] text-xs">{t('settings:downloads.notifLabel')}</div>
               <div className="text-[10px] text-[#8696a0] mt-0.5">
-                Displays a system alert upon successful download. Clicking the alert opens the file.
+                {t('settings:downloads.notifDesc')}
               </div>
             </div>
             <SettingsToggle
               checked={notifEnabled}
               onChange={(checked) => handleToggleGlobalSetting('downloadNotificationsEnabled', checked)}
-              ariaLabel="Show desktop notification when download completes"
+              ariaLabel={t('settings:downloads.notifLabel')}
             />
           </div>
         </div>
@@ -206,10 +208,10 @@ export const DownloadsSettingsPage: React.FC<DownloadsSettingsPageProps> = ({
       <div className="space-y-3">
         <h4 className="text-xs font-semibold text-[#8696a0] uppercase tracking-wider flex items-center gap-1.5">
           <MousePointerClick className="w-3.5 h-3.5 text-[#00a884]" />
-          <span>Action on Second Click of a File</span>
+          <span>{t('settings:downloads.secondClickTitle')}</span>
         </h4>
         <p className="text-[11px] text-[#8696a0]">
-          When a file's download button has disappeared after downloading, clicking the file again will trigger this action:
+          {t('settings:downloads.secondClickDesc')}
         </p>
 
         <div className="grid grid-cols-1 gap-2">

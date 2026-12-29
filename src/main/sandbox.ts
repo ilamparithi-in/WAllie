@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import tls from 'node:tls';
 import { state } from './state';
 import { getAppIcon, getInitialWindowSize, getPreloadPath, getTargetUrlIfLinkShim, getDomainFromUrl } from './utils';
+import { getSandboxStrings, mt } from './i18n';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -174,6 +175,7 @@ class SandboxInstance {
     const url = this.currentUrl || this.initialUrl;
     const isSecure = url.startsWith('https://');
 
+    const domain = getDomainFromUrl(url);
     this.sandboxWin.webContents.send('sandbox:update', {
       url,
       canGoBack: contents.navigationHistory ? contents.navigationHistory.canGoBack() : contents.canGoBack(),
@@ -181,6 +183,7 @@ class SandboxInstance {
       isLoading: this.isLoading,
       title: contents.getTitle() || url,
       isSecure,
+      i18n: getSandboxStrings(domain),
     });
   }
 
@@ -251,24 +254,24 @@ class SandboxInstance {
       case 'show-menu': {
         const menu = Menu.buildFromTemplate([
           {
-            label: 'Open in System Browser',
+            label: mt('main:sandbox.menu.openInSystemBrowser'),
             click: () => this.handleAction('open-browser'),
           },
           {
-            label: 'View Certificate Details',
+            label: mt('main:sandbox.menu.viewCertDetails'),
             click: () => this.handleAction('view-cert'),
           },
           {
-            label: 'Developer Tools',
+            label: mt('main:sandbox.menu.developerTools'),
             click: () => this.handleAction('devtools'),
           },
           { type: 'separator' },
           {
-            label: 'Copy Current URL',
+            label: mt('main:sandbox.menu.copyCurrentUrl'),
             click: () => this.handleAction('copy-url'),
           },
           {
-            label: 'Reload Page',
+            label: mt('main:sandbox.menu.reloadPage'),
             accelerator: 'CmdOrCtrl+R',
             click: () => this.handleAction('reload'),
           },
@@ -292,35 +295,39 @@ class SandboxInstance {
         if (!cert.secure) {
           dialog.showMessageBox(this.sandboxWin, {
             type: 'warning',
-            title: 'Security & Certificate: Not Secure',
-            message: 'Connection is Not Secure',
-            detail: `URL: ${currentUrl}\n\nThis website does not provide a valid SSL/TLS certificate. Data transmitted is unencrypted and could be intercepted by third parties.`,
+            title: mt('main:sandbox.cert.insecureTitle'),
+            message: mt('main:sandbox.cert.insecureMessage'),
+            detail: mt('main:sandbox.cert.insecureDetail', { url: currentUrl }),
             noLink: true,
           });
         } else {
+          const na = mt('main:sandbox.cert.notAvailable');
           dialog.showMessageBox(this.sandboxWin, {
             type: 'info',
-            buttons: ['OK', 'Copy SHA-256 Fingerprint'],
+            buttons: [
+              mt('main:sandbox.cert.ok'),
+              mt('main:sandbox.cert.copyFingerprint'),
+            ],
             defaultId: 0,
             cancelId: 0,
-            title: `Certificate Details - ${cert.host}`,
-            message: `Verified Secure Connection (SSL/TLS)`,
+            title: mt('main:sandbox.cert.secureTitle', { host: cert.host }),
+            message: mt('main:sandbox.cert.secureMessage'),
             detail: [
-              `Host: ${cert.host}`,
-              `\nIssued To (Subject):`,
-              `  Common Name (CN): ${cert.subject?.CN || 'N/A'}`,
-              `  Organization (O): ${cert.subject?.O || 'N/A'}`,
-              `\nIssued By (Issuer):`,
-              `  Common Name (CN): ${cert.issuer?.CN || 'N/A'}`,
-              `  Organization (O): ${cert.issuer?.O || 'N/A'}`,
-              `\nValidity:`,
-              `  Valid From: ${cert.validFrom || 'N/A'}`,
-              `  Valid Until: ${cert.validTo || 'N/A'}`,
-              `\nEncryption Details:`,
-              `  Protocol: ${cert.protocol || 'TLS'}`,
-              `  Cipher: ${cert.cipher || 'N/A'}`,
-              `  Serial Number: ${cert.serialNumber || 'N/A'}`,
-              `\nSHA-256 Fingerprint:\n${cert.fingerprint256 || 'N/A'}`,
+              mt('main:sandbox.cert.detailHost', { host: cert.host }),
+              `\n${mt('main:sandbox.cert.detailIssuedTo')}`,
+              `  ${mt('main:sandbox.cert.detailCN', { value: cert.subject?.CN || na })}`,
+              `  ${mt('main:sandbox.cert.detailO', { value: cert.subject?.O || na })}`,
+              `\n${mt('main:sandbox.cert.detailIssuedBy')}`,
+              `  ${mt('main:sandbox.cert.detailCN', { value: cert.issuer?.CN || na })}`,
+              `  ${mt('main:sandbox.cert.detailO', { value: cert.issuer?.O || na })}`,
+              `\n${mt('main:sandbox.cert.detailValidity')}`,
+              `  ${mt('main:sandbox.cert.detailValidFrom', { value: cert.validFrom || na })}`,
+              `  ${mt('main:sandbox.cert.detailValidUntil', { value: cert.validTo || na })}`,
+              `\n${mt('main:sandbox.cert.detailEncryption')}`,
+              `  ${mt('main:sandbox.cert.detailProtocol', { value: cert.protocol || 'TLS' })}`,
+              `  ${mt('main:sandbox.cert.detailCipher', { value: cert.cipher || na })}`,
+              `  ${mt('main:sandbox.cert.detailSerial', { value: cert.serialNumber || na })}`,
+              `\n${mt('main:sandbox.cert.detailFingerprint')}\n${cert.fingerprint256 || na}`,
             ].join('\n'),
             noLink: true,
           }).then((res) => {
@@ -415,7 +422,7 @@ export function createSandboxWindow(initialUrl: string): BrowserWindow {
   const sandboxWin = new BrowserWindow({
     width,
     height,
-    title: `[Sandbox] ${domain || 'Browser'} — Zero Data Saved`,
+    title: getSandboxStrings(domain).windowTitle,
     icon: getAppIcon(),
     backgroundColor: '#111b21',
     autoHideMenuBar: true,
@@ -468,13 +475,15 @@ export function createSandboxWindow(initialUrl: string): BrowserWindow {
 
     const choice = await dialog.showMessageBox(sandboxWin, {
       type: 'warning',
-      buttons: ['Cancel', 'Download Anyway'],
+      buttons: [
+        mt('main:sandbox.download.cancel'),
+        mt('main:sandbox.download.downloadAnyway'),
+      ],
       defaultId: 0,
       cancelId: 0,
-      title: 'File Download Warning',
-      message: `The site tried to download "${filename}"${sizeStr}`,
-      detail:
-        'The safety of this file cannot be checked. Do not trust or download files from random links.\n\nDo you want to download this file anyway?',
+      title: mt('main:sandbox.download.warningTitle'),
+      message: mt('main:sandbox.download.warningMessage', { filename, size: sizeStr }),
+      detail: mt('main:sandbox.download.warningDetail'),
       noLink: true,
     });
 
@@ -484,7 +493,7 @@ export function createSandboxWindow(initialUrl: string): BrowserWindow {
     }
 
     const saveResult = await dialog.showSaveDialog(sandboxWin, {
-      title: 'Save Downloaded File',
+      title: mt('main:sandbox.download.saveTitle'),
       defaultPath: path.join(app.getPath('downloads'), filename),
     });
 
@@ -506,78 +515,82 @@ function getCapabilityExplanation(permission: string, details?: any): Capability
   switch (permission) {
     case 'pointerLock':
       return {
-        label: 'Mouse Pointer Lock (Cursor Capture)',
-        explanation:
-          'Allows the website to lock and hide your mouse cursor inside the page (commonly used for 3D games and canvas). Warning: Malicious pages can abuse this to trap your cursor and make it difficult to navigate away or close the window.',
+        label: mt('main:sandbox.permissions.pointerLock'),
+        explanation: mt('main:sandbox.permissions.pointerLockDesc'),
       };
     case 'fullscreen':
       return {
-        label: 'Full Screen Mode',
-        explanation:
-          'Allows the website to expand and take over your entire display. Warning: Malicious pages can use full screen to simulate desktop dialogs or trap user interaction.',
+        label: mt('main:sandbox.permissions.fullscreen'),
+        explanation: mt('main:sandbox.permissions.fullscreenDesc'),
       };
     case 'media': {
       const types = (details as any)?.mediaTypes;
       const isBoth = Array.isArray(types) && types.includes('video') && types.includes('audio');
       const isVideo = Array.isArray(types) && types.includes('video');
       const isAudio = Array.isArray(types) && types.includes('audio');
-      const label = isBoth ? 'Camera & Microphone' : isVideo ? 'Camera' : isAudio ? 'Microphone' : 'Camera & Microphone';
+      const label = isBoth
+        ? mt('main:sandbox.permissions.mediaBoth')
+        : isVideo
+          ? mt('main:sandbox.permissions.mediaCamera')
+          : isAudio
+            ? mt('main:sandbox.permissions.mediaMic')
+            : mt('main:sandbox.permissions.mediaBoth');
       return {
         label,
-        explanation: `Allows the website to capture live ${label.toLowerCase()} stream from your computer hardware.`,
+        explanation: mt('main:sandbox.permissions.mediaDesc', { device: label.toLowerCase() }),
       };
     }
     case 'display-capture':
       return {
-        label: 'Screen Recording / Window Sharing',
-        explanation: 'Allows the website to capture your computer display, active windows, or desktop screen.',
+        label: mt('main:sandbox.permissions.displayCapture'),
+        explanation: mt('main:sandbox.permissions.displayCaptureDesc'),
       };
     case 'geolocation':
       return {
-        label: 'Location / Geolocation',
-        explanation: 'Allows the website to determine your physical location using Wi-Fi, IP, and network geolocation.',
+        label: mt('main:sandbox.permissions.geolocation'),
+        explanation: mt('main:sandbox.permissions.geolocationDesc'),
       };
     case 'notifications':
       return {
-        label: 'Desktop Notifications',
-        explanation: 'Allows the website to post popups and notification alerts to your desktop.',
+        label: mt('main:sandbox.permissions.notifications'),
+        explanation: mt('main:sandbox.permissions.notificationsDesc'),
       };
     case 'clipboard-read':
       return {
-        label: 'Clipboard (Read Access)',
-        explanation: 'Allows the website to read data, text, or passwords currently copied to your system clipboard.',
+        label: mt('main:sandbox.permissions.clipboardRead'),
+        explanation: mt('main:sandbox.permissions.clipboardReadDesc'),
       };
     case 'clipboard-sanitized-write':
       return {
-        label: 'Clipboard (Write Access)',
-        explanation: 'Allows the website to write data to your system clipboard.',
+        label: mt('main:sandbox.permissions.clipboardSanitizedWrite'),
+        explanation: mt('main:sandbox.permissions.clipboardSanitizedWriteDesc'),
       };
     case 'idle-detection':
       return {
-        label: 'User Idle Detection',
-        explanation: 'Allows the website to monitor when you are active at your keyboard or away from your computer.',
+        label: mt('main:sandbox.permissions.idleDetection'),
+        explanation: mt('main:sandbox.permissions.idleDetectionDesc'),
       };
     case 'screen-wake-lock':
       return {
-        label: 'Screen Wake Lock',
-        explanation: 'Allows the website to prevent your display from turning off or going to sleep.',
+        label: mt('main:sandbox.permissions.wakeLock'),
+        explanation: mt('main:sandbox.permissions.wakeLockDesc'),
       };
     case 'window-management':
       return {
-        label: 'Multi-Display / Window Management',
-        explanation: 'Allows the website to query information about connected screens and monitor resolutions.',
+        label: mt('main:sandbox.permissions.windowManagement'),
+        explanation: mt('main:sandbox.permissions.windowManagementDesc'),
       };
     default:
       return {
-        label: `Browser Capability: ${permission}`,
-        explanation: `The website is requesting access to the "${permission}" capability.`,
+        label: mt('main:sandbox.permissions.other', { permission }),
+        explanation: mt('main:sandbox.permissions.otherDesc', { permission }),
       };
   }
 }
 
   // Permission Prompts: Intercept permissions and prompt user for explicit approval
   sandboxSession.setPermissionRequestHandler(async (webContents, permission, callback, details) => {
-    let origin = 'This website';
+    let origin = mt('main:sandbox.permissions.thisWebsite');
     try {
       const reqUrl = details.requestingUrl || (webContents ? webContents.getURL() : '');
       if (reqUrl) origin = new URL(reqUrl).origin;
@@ -586,7 +599,7 @@ function getCapabilityExplanation(permission: string, details?: any): Capability
     // Handle host application breakout attempts
     if (permission === 'openExternal') {
       callback(false);
-      const targetUri = (details as any)?.externalURL || 'Unknown application URI';
+      const targetUri = (details as any)?.externalURL || mt('main:sandbox.externalApp.unknownUri');
       let scheme = '';
       try {
         scheme = new URL(targetUri).protocol.replace(/:$/, '');
@@ -597,11 +610,11 @@ function getCapabilityExplanation(permission: string, details?: any): Capability
       if (!sandboxWin.isDestroyed()) {
         dialog.showMessageBox(sandboxWin, {
           type: 'warning',
-          buttons: ['OK'],
+          buttons: [mt('main:sandbox.externalApp.ok')],
           defaultId: 0,
-          title: 'External Application Request Blocked in Sandbox',
-          message: 'The website requested to open an external application:',
-          detail: `Target URI: ${targetUri}\nApplication / Protocol: ${scheme}://\n\nFor security, sandbox windows cannot launch desktop applications. If you want this website to interact with desktop apps, open this link in your default browser using the toolbar menu.`,
+          title: mt('main:sandbox.externalApp.title'),
+          message: mt('main:sandbox.externalApp.message'),
+          detail: mt('main:sandbox.externalApp.detail', { uri: targetUri, scheme }),
           noLink: true,
         });
       }
@@ -617,12 +630,15 @@ function getCapabilityExplanation(permission: string, details?: any): Capability
 
     const choice = await dialog.showMessageBox(sandboxWin, {
       type: 'question',
-      buttons: ['Allow', 'Block'],
+      buttons: [
+        mt('main:sandbox.permissions.allow'),
+        mt('main:sandbox.permissions.block'),
+      ],
       defaultId: 1, // Default to Block for safety
       cancelId: 1,
-      title: 'Sandbox Permission Request',
-      message: `"${origin}" is requesting access to:`,
-      detail: `Permission: ${permInfo.label}\n\n${permInfo.explanation}\n\nDo you want to allow this sandboxed site to access this capability?\n\n(Zero data saved — Permissions are forgotten when this sandbox window closes.)`,
+      title: mt('main:sandbox.permissions.dialogTitle'),
+      message: mt('main:sandbox.permissions.dialogMessage', { origin }),
+      detail: mt('main:sandbox.permissions.dialogDetail', { label: permInfo.label, explanation: permInfo.explanation }),
       noLink: true,
     });
 
@@ -779,7 +795,7 @@ function getCapabilityExplanation(permission: string, details?: any): Capability
       click: () => instance.handleAction('view-cert'),
     });
     sbMenu.push({
-      label: 'Inspect Element',
+      label: mt('main:sandbox.inspectElement'),
       click: () => instance.handleAction('devtools'),
     });
 

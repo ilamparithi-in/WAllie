@@ -259,6 +259,14 @@ npm run electron:build -- --mac zip
 
 
 <!-- CONTACT -->
+## Contributing & Translations
+
+Help translate WAllie and its bundled extensions into your language on our Weblate instance:
+
+- [weblate.ilamparithi.dev/projects/wallie](https://weblate.ilamparithi.dev/projects/wallie/)
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development and translation guidelines.
+
 ## Discuss
 
 [GitHub Discussions](https://github.com/ilamparithi-in/WAllie/discussions)

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Shield } from 'lucide-react';
 import type { AccountInfo } from '../../../preload';
 import { SettingsToggle, SettingsSelect } from './common';
@@ -21,6 +22,7 @@ export const PermissionsSettingsPage: React.FC<PermissionsSettingsPageProps> = (
   selectedAccount,
   handleToggleAccountPermission,
 }) => {
+  const { t } = useTranslation(['settings']);
   const accountOptions = accounts.map((acc) => ({
     value: acc.id,
     label: `${acc.emoji ? `${acc.emoji} ` : ''}${acc.name}`,
@@ -31,21 +33,21 @@ export const PermissionsSettingsPage: React.FC<PermissionsSettingsPageProps> = (
       <div>
         <h3 className="text-sm font-semibold text-[#e9edef] border-b border-[#222d34] pb-2 flex items-center gap-1.5">
           <Shield className="w-4 h-4 text-[#00a884]" />
-          <span>Browser permissions</span>
+          <span>{t('settings:permissions.title')}</span>
         </h3>
         <p className="text-[11px] text-[#8696a0] mt-2 mb-4 leading-relaxed">
-          Configure web feature permissions for each account. Disabling unused permissions prevents scripts from accessing sensitive resources.
+          {t('settings:permissions.description')}
         </p>
       </div>
 
       {/* Unified Account Selector Banner */}
       <div className="flex items-center justify-between p-3 bg-[#182229] border border-[#222d34] rounded-lg">
-        <span className="font-semibold text-xs text-[#e9edef]">Target Account:</span>
+        <span className="font-semibold text-xs text-[#e9edef]">{t('settings:permissions.targetAccount')}</span>
         <SettingsSelect
           value={selectedAccountId}
           onChange={(val) => setSelectedAccountId(val)}
           options={accountOptions}
-          ariaLabel="Target Account"
+          ariaLabel={t('settings:permissions.targetAccount')}
         />
       </div>
 
@@ -53,67 +55,67 @@ export const PermissionsSettingsPage: React.FC<PermissionsSettingsPageProps> = (
         <div className="p-3 bg-[#182229] border border-[#222d34] rounded-lg space-y-3">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-4 p-1.5 rounded hover:bg-[#202c33]/40 transition-colors">
-              <div className="flex-1 min-w-0 pr-2">
-                <div className="font-medium text-[#e9edef] text-[11px]">Push Notifications</div>
-                <div className="text-[10px] text-[#8696a0] mt-0.5">Allow WhatsApp to show desktop notifications</div>
+              <div className="flex-1 min-w-0 pe-2">
+                <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:permissions.notifications.label')}</div>
+                <div className="text-[10px] text-[#8696a0] mt-0.5">{t('settings:permissions.notifications.desc')}</div>
               </div>
               <SettingsToggle
                 checked={selectedAccount.settings?.notificationsEnabled ?? true}
                 onChange={(checked) => handleToggleAccountPermission('notificationsEnabled', checked)}
-                ariaLabel="Toggle push notifications"
+                ariaLabel={t('settings:permissions.notifications.aria')}
               />
             </div>
 
             <div className="flex items-center justify-between gap-4 p-1.5 rounded hover:bg-[#202c33]/40 transition-colors">
-              <div className="flex-1 min-w-0 pr-2">
-                <div className="font-medium text-[#e9edef] text-[11px]">Camera Access</div>
-                <div className="text-[10px] text-[#8696a0] mt-0.5">Allow video capture for video calls</div>
+              <div className="flex-1 min-w-0 pe-2">
+                <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:permissions.camera.label')}</div>
+                <div className="text-[10px] text-[#8696a0] mt-0.5">{t('settings:permissions.camera.desc')}</div>
               </div>
               <SettingsToggle
                 checked={selectedAccount.settings?.cameraEnabled ?? true}
                 onChange={(checked) => handleToggleAccountPermission('cameraEnabled', checked)}
-                ariaLabel="Toggle camera access"
+                ariaLabel={t('settings:permissions.camera.aria')}
               />
             </div>
 
             <div className="flex items-center justify-between gap-4 p-1.5 rounded hover:bg-[#202c33]/40 transition-colors">
-              <div className="flex-1 min-w-0 pr-2">
-                <div className="font-medium text-[#e9edef] text-[11px]">Microphone Access</div>
-                <div className="text-[10px] text-[#8696a0] mt-0.5">Allow audio capture for voice calls</div>
+              <div className="flex-1 min-w-0 pe-2">
+                <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:permissions.mic.label')}</div>
+                <div className="text-[10px] text-[#8696a0] mt-0.5">{t('settings:permissions.mic.desc')}</div>
               </div>
               <SettingsToggle
                 checked={selectedAccount.settings?.micEnabled ?? true}
                 onChange={(checked) => handleToggleAccountPermission('micEnabled', checked)}
-                ariaLabel="Toggle microphone access"
+                ariaLabel={t('settings:permissions.mic.aria')}
               />
             </div>
 
             <div className="flex items-center justify-between gap-4 p-1.5 rounded hover:bg-[#202c33]/40 transition-colors">
-              <div className="flex-1 min-w-0 pr-2">
-                <div className="font-medium text-[#e9edef] text-[11px]">Geolocation Access</div>
-                <div className="text-[10px] text-[#8696a0] mt-0.5">Allow sharing current location inside chats</div>
+              <div className="flex-1 min-w-0 pe-2">
+                <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:permissions.geolocation.label')}</div>
+                <div className="text-[10px] text-[#8696a0] mt-0.5">{t('settings:permissions.geolocation.desc')}</div>
               </div>
               <SettingsToggle
                 checked={selectedAccount.settings?.geolocationEnabled ?? false}
                 onChange={(checked) => handleToggleAccountPermission('geolocationEnabled', checked)}
-                ariaLabel="Toggle geolocation access"
+                ariaLabel={t('settings:permissions.geolocation.aria')}
               />
             </div>
 
             <div className="flex items-center justify-between gap-4 p-1.5 rounded hover:bg-[#202c33]/40 transition-colors">
-              <div className="flex-1 min-w-0 pr-2">
-                <div className="font-medium text-[#e9edef] text-[11px]">Clipboard Access (Read)</div>
-                <div className="text-[10px] text-[#8696a0] mt-0.5">Allow pages to read text and files from your system clipboard</div>
+              <div className="flex-1 min-w-0 pe-2">
+                <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:permissions.clipboard.label')}</div>
+                <div className="text-[10px] text-[#8696a0] mt-0.5">{t('settings:permissions.clipboard.desc')}</div>
               </div>
               <SettingsToggle
                 checked={selectedAccount.settings?.clipboardReadEnabled ?? false}
                 onChange={(checked) => handleToggleAccountPermission('clipboardReadEnabled', checked)}
-                ariaLabel="Toggle clipboard access"
+                ariaLabel={t('settings:permissions.clipboard.aria')}
               />
             </div>
 
             <div className="text-[10px] text-[#8696a0] italic text-center pt-2 border-t border-[#222d34]/60">
-              * Toggling browser permissions reloads the account webview to apply changes.
+              {t('settings:permissions.reloadNote')}
             </div>
           </div>
         </div>

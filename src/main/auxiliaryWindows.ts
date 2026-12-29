@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { state } from './state';
 import { getAppIcon, getPreloadPath, getInitialWindowSize } from './utils';
 import { registerContextMenu } from './views';
+import { mt } from './i18n';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -133,6 +134,20 @@ export function closeAuxiliaryWindow(id: string): void {
   }
 }
 
+export function updateAuxiliaryWindowTitles(): void {
+  const titleMap: Record<string, string> = {
+    settings: mt('main:windows.settings'),
+    'add-account': mt('main:windows.addAccount'),
+    disclaimer: mt('main:windows.disclaimer'),
+    'protocol-prompt': mt('main:windows.protocolPrompt'),
+  };
+  for (const [id, win] of state.auxiliaryWindows.entries()) {
+    if (win && !win.isDestroyed() && titleMap[id]) {
+      win.setTitle(titleMap[id]);
+    }
+  }
+}
+
 /**
  * Open Settings in its own dedicated window using the common window creator.
  */
@@ -143,7 +158,7 @@ export function openSettingsWindow(page?: string, accountId?: string): BrowserWi
 
   return openAuxiliaryWindow({
     id: 'settings',
-    title: 'Configure WAllie',
+    title: mt('main:windows.settings'),
     width: 540,
     height: 720,
     minWidth: 420,
@@ -166,7 +181,7 @@ export function openSettingsWindow(page?: string, accountId?: string): BrowserWi
 export function openAddAccountWindow(): BrowserWindow {
   return openAuxiliaryWindow({
     id: 'add-account',
-    title: 'Add WhatsApp Account',
+    title: mt('main:windows.addAccount'),
     width: 480,
     height: 580,
     minWidth: 420,
@@ -181,7 +196,7 @@ export function openAddAccountWindow(): BrowserWindow {
 export function openDisclaimerWindow(firstLaunch = false): BrowserWindow {
   return openAuxiliaryWindow({
     id: 'disclaimer',
-    title: 'Legal Disclaimer - WAllie',
+    title: mt('main:windows.disclaimer'),
     width: 640,
     height: 700,
     minWidth: 480,
@@ -198,7 +213,7 @@ export function openDisclaimerWindow(firstLaunch = false): BrowserWindow {
 export function openProtocolPromptWindow(url: string): BrowserWindow {
   return openAuxiliaryWindow({
     id: 'protocol-prompt',
-    title: 'Open WhatsApp Link',
+    title: mt('main:windows.protocolPrompt'),
     width: 560,
     height: 640,
     minWidth: 480,
@@ -220,7 +235,7 @@ export function openProtocolPromptWindow(url: string): BrowserWindow {
 export function openAvatarZoomWindow(url: string, title?: string): BrowserWindow {
   return openAuxiliaryWindow({
     id: 'avatar-zoom',
-    title: title || 'Display Picture',
+    title: title || mt('main:windows.displayPicture'),
     width: 600,
     height: 600,
     minWidth: 400,

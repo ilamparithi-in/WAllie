@@ -55,6 +55,9 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Validate Locale Files
+        run: node scripts/validate-locales.cjs
+
       - name: Run Typecheck
         run: npm run typecheck
 
@@ -109,6 +112,9 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
+      - name: Validate Locale Files
+        run: node scripts/validate-locales.cjs
+
       - name: Run Typecheck
         run: npm run typecheck
 
@@ -157,6 +163,9 @@ jobs:
 
       - name: Install npm dependencies
         run: npm ci
+
+      - name: Validate Locale Files
+        run: node scripts/validate-locales.cjs
 
       - name: Run Typecheck
         run: npm run typecheck

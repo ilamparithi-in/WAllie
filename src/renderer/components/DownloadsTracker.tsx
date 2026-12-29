@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Download, CheckCircle, XCircle, X, FolderOpen } from 'lucide-react';
 import type { DownloadState } from '../types';
 
@@ -15,12 +16,13 @@ export const DownloadsTracker: React.FC<DownloadsTrackerProps> = ({
   onOpenFile,
   onShowInFolder,
 }) => {
+  const { t } = useTranslation(['dialogs', 'common']);
   if (downloads.length === 0) return null;
 
   return (
     <div
       style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-      className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-72 select-text"
+      className="fixed bottom-4 end-4 z-50 flex flex-col gap-2 max-w-xs w-72 select-text"
     >
       {downloads.map((dl) => (
         <div
@@ -56,7 +58,10 @@ export const DownloadsTracker: React.FC<DownloadsTrackerProps> = ({
                 <span>{dl.percent}%</span>
                 <span>
                   {dl.receivedBytes && dl.totalBytes
-                    ? `${(dl.receivedBytes / (1024 * 1024)).toFixed(1)} MB of ${(dl.totalBytes / (1024 * 1024)).toFixed(1)} MB`
+                    ? t('dialogs:downloadsTracker.progress', {
+                        received: (dl.receivedBytes / (1024 * 1024)).toFixed(1),
+                        total: (dl.totalBytes / (1024 * 1024)).toFixed(1),
+                      })
                     : ''}
                 </span>
               </div>
@@ -68,10 +73,10 @@ export const DownloadsTracker: React.FC<DownloadsTrackerProps> = ({
               <button
                 onClick={() => dl.savePath && onOpenFile(dl.savePath)}
                 className="text-[10px] text-[#00a884] hover:text-[#00c298] font-medium flex items-center gap-1 truncate max-w-[130px] cursor-pointer transition-colors"
-                title="Click to open file"
+                title={t('dialogs:downloadsTracker.clickToOpenTitle')}
               >
                 <CheckCircle className="w-3 h-3 flex-shrink-0" />
-                <span>Downloaded</span>
+                <span>{t('dialogs:downloadsTracker.downloaded')}</span>
               </button>
               <div className="flex items-center gap-1.5 flex-shrink-0">
                 {dl.savePath && (
@@ -79,14 +84,14 @@ export const DownloadsTracker: React.FC<DownloadsTrackerProps> = ({
                     <button
                       onClick={() => onOpenFile(dl.savePath!)}
                       className="px-2 py-0.5 bg-[#111b21] hover:bg-[#2a3942] text-[#e9edef] text-[10px] font-medium rounded border border-[#222d34] transition-colors"
-                      title="Open file"
+                      title={t('dialogs:downloadsTracker.openFileTitle')}
                     >
-                      Open
+                      {t('common:actions.open')}
                     </button>
                     <button
                       onClick={() => onShowInFolder(dl.savePath!)}
                       className="p-1 bg-[#111b21] hover:bg-[#2a3942] text-[#8696a0] hover:text-[#e9edef] rounded border border-[#222d34] transition-colors"
-                      title="Show in folder"
+                      title={t('dialogs:downloadsTracker.showInFolderTitle')}
                     >
                       <FolderOpen className="w-3 h-3" />
                     </button>
@@ -98,7 +103,7 @@ export const DownloadsTracker: React.FC<DownloadsTrackerProps> = ({
 
           {dl.state === 'failed' && (
             <div className="text-[9px] text-[#ea4335] font-semibold">
-              Download failed or cancelled
+              {t('dialogs:downloadsTracker.failedOrCancelled')}
             </div>
           )}
         </div>

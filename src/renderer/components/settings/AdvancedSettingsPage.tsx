@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Sliders, Link, Check, Maximize2, Monitor, RotateCcw } from 'lucide-react';
 import type { GlobalSettings, AccountInfo } from '../../../preload';
 import { SettingsToggle } from './common';
@@ -16,6 +17,7 @@ export const AdvancedSettingsPage: React.FC<AdvancedSettingsPageProps> = ({
   selectedAccountId,
   accounts,
 }) => {
+  const { t } = useTranslation(['settings']);
   const isUnblockMinSize = !!globalSettings?.unblockMinWindowSize;
   const [resetting, setResetting] = useState(false);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
@@ -24,10 +26,10 @@ export const AdvancedSettingsPage: React.FC<AdvancedSettingsPageProps> = ({
     setResetting(true);
     try {
       const ok = await window.electronAPI?.resetWindowSize?.();
-      setResetNotice(ok ? 'Size reset' : 'Failed to reset');
+      setResetNotice(ok ? t('settings:advanced.sizeReset') : t('settings:advanced.sizeResetFailed'));
       setTimeout(() => setResetNotice(null), 3000);
     } catch {
-      setResetNotice('Failed to reset');
+      setResetNotice(t('settings:advanced.sizeResetFailed'));
       setTimeout(() => setResetNotice(null), 3000);
     } finally {
       setResetting(false);
@@ -40,10 +42,10 @@ export const AdvancedSettingsPage: React.FC<AdvancedSettingsPageProps> = ({
       <div>
         <h3 className="text-sm font-semibold text-[#e9edef] border-b border-[#222d34] pb-2 flex items-center gap-2">
           <Sliders className="w-4 h-4 text-[#00a884]" />
-          <span>Advanced Settings</span>
+          <span>{t('settings:advanced.title')}</span>
         </h3>
         <p className="text-[11px] text-[#8696a0] mt-2 mb-1 leading-relaxed">
-          Configure experimental desktop engine capabilities, network behavior, and client-side hooks.
+          {t('settings:advanced.description')}
         </p>
       </div>
 
@@ -57,14 +59,14 @@ export const AdvancedSettingsPage: React.FC<AdvancedSettingsPageProps> = ({
             <div className="space-y-1 min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <h4 className="font-semibold text-[#e9edef] text-[13px] tracking-tight">
-                  Standalone Desktop Link Previews
+                  {t('settings:advanced.linkPreviewTitle')}
                 </h4>
                 <span className="text-[9px] bg-[#53bdeb]/15 text-[#53bdeb] border border-[#53bdeb]/20 px-1.5 py-0.5 rounded font-semibold select-none whitespace-nowrap">
-                  Extension
+                  {t('settings:advanced.extensionBadge')}
                 </span>
               </div>
-              <p className="text-[11px] text-[#8696a0] leading-relaxed pr-2">
-                Scrapes OpenGraph metadata and renders rich link cards locally on your Linux desktop without relying on phone requests or timing out when your device is offline.
+              <p className="text-[11px] text-[#8696a0] leading-relaxed pe-2">
+                {t('settings:advanced.linkPreviewDesc')}
               </p>
             </div>
           </div>
@@ -82,10 +84,10 @@ export const AdvancedSettingsPage: React.FC<AdvancedSettingsPageProps> = ({
               });
             }}
             className="px-2.5 py-1 bg-[#202c33] hover:bg-[#2a3942] active:scale-[0.98] text-[#e9edef] hover:text-[#00a884] rounded text-xs font-medium border border-[#2c3943] transition-all flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00a884]/60"
-            title="Configure Link Previews in extension options"
+            title={t('settings:advanced.configureLinkPreviewTitle')}
           >
             <Sliders className="w-3.5 h-3.5 text-[#00a884]" />
-            <span>Configure...</span>
+            <span>{t('settings:advanced.configureBtn')}</span>
           </button>
         </div>
       </article>
@@ -101,7 +103,7 @@ export const AdvancedSettingsPage: React.FC<AdvancedSettingsPageProps> = ({
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-semibold text-[#e9edef] text-[13px] tracking-tight">
-                  Unblock Minimum Window Size
+                  {t('settings:advanced.unblockMinSizeTitle')}
                 </span>
                 <span
                   className={`text-[9px] font-semibold px-2 py-0.5 rounded-full transition-colors ${
@@ -110,11 +112,11 @@ export const AdvancedSettingsPage: React.FC<AdvancedSettingsPageProps> = ({
                       : 'bg-[#00a884]/20 text-[#00a884] border border-[#00a884]/30'
                   }`}
                 >
-                  {isUnblockMinSize ? 'Unrestricted Size' : 'Enforced (480×540)'}
+                  {isUnblockMinSize ? t('settings:advanced.unrestrictedSize') : t('settings:advanced.enforcedSize')}
                 </span>
               </div>
-              <p className="text-[11px] text-[#8696a0] leading-relaxed pr-2">
-                Allows shrinking the application window below the standard 480×540px limit. Useful for tiling window managers (i3, Sway, bspwm) or narrow portrait screens. When disabled, undersized windows automatically expand to 480×540px to recover from layout softlocks.
+              <p className="text-[11px] text-[#8696a0] leading-relaxed pe-2">
+                {t('settings:advanced.unblockMinSizeDesc')}
               </p>
             </div>
           </div>
@@ -122,7 +124,7 @@ export const AdvancedSettingsPage: React.FC<AdvancedSettingsPageProps> = ({
           <SettingsToggle
             checked={isUnblockMinSize}
             onChange={(checked) => handleToggleGlobalSetting('unblockMinWindowSize', checked)}
-            ariaLabel="Toggle unblock minimum window size"
+            ariaLabel={t('settings:advanced.unblockMinSizeAria')}
             className="mt-1"
           />
         </div>
@@ -131,15 +133,15 @@ export const AdvancedSettingsPage: React.FC<AdvancedSettingsPageProps> = ({
         <div className="px-4 py-2.5 bg-[#141d22] border-t border-b border-[#222d34]/70 flex flex-wrap items-center gap-2 text-[10px] text-[#8696a0]">
           <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#182229] border border-[#222d34] text-[#cfd9df]">
             <Monitor className="w-3 h-3 text-[#00a884]" />
-            Baseline Limit: 480 × 540 px
+            {t('settings:advanced.specBaseline')}
           </span>
           <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#182229] border border-[#222d34] text-[#cfd9df]">
             <RotateCcw className="w-3 h-3 text-[#00a884]" />
-            Automatic Softlock Recovery
+            {t('settings:advanced.specRecovery')}
           </span>
           <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#182229] border border-[#222d34] text-[#cfd9df]">
             <Sliders className="w-3 h-3 text-[#00a884]" />
-            Live WM Hints Sync
+            {t('settings:advanced.specWmHints')}
           </span>
         </div>
 
@@ -147,10 +149,10 @@ export const AdvancedSettingsPage: React.FC<AdvancedSettingsPageProps> = ({
         <div className="px-4 py-3 bg-[#182229] flex items-center justify-between gap-4">
           <div className="space-y-0.5">
             <div className="text-[12px] font-medium text-[#e9edef] flex items-center gap-2">
-              <span>Window Geometry Recovery</span>
+              <span>{t('settings:advanced.recoveryTitle')}</span>
             </div>
             <p className="text-[11px] text-[#8696a0]">
-              Restore window to recommended default dimensions (1100×750px) if your window manager restored a clipped or trapped state.
+              {t('settings:advanced.recoveryDesc')}
             </p>
           </div>
 
@@ -166,10 +168,10 @@ export const AdvancedSettingsPage: React.FC<AdvancedSettingsPageProps> = ({
               onClick={handleResetWindowSize}
               disabled={resetting}
               className="px-3 py-1.5 rounded-lg bg-[#222d34] hover:bg-[#2a3942] active:bg-[#32424b] text-[#e9edef] text-[11px] font-medium border border-[#2a3942] hover:border-[#00a884]/40 transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer shadow-xs"
-              title="Reset window size to default dimensions"
+              title={t('settings:advanced.resetWindowSizeTitle')}
             >
               <RotateCcw className="w-3.5 h-3.5 text-[#00a884]" />
-              <span>{resetting ? 'Resetting...' : 'Reset Window Size'}</span>
+              <span>{resetting ? t('settings:advanced.resetting') : t('settings:advanced.resetWindowSizeBtn')}</span>
             </button>
           </div>
         </div>

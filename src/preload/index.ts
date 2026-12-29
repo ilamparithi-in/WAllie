@@ -15,6 +15,7 @@ import { setupWhatsAppIntegration } from './whatsappIntegration';
 import { injectCallTitlebar } from './callDetection';
 import { injectUnifiedTitlebar } from './titlebar';
 import { setupWebStoreInjection } from './webstore';
+import { getPreloadI18n } from './i18n';
 
 // Inlined at build time by scripts/build-preload.cjs from src/preload/inject/whatsappMainWorld.ts
 const MAIN_WORLD_SCRIPT = '__MAIN_WORLD_SCRIPT__';
@@ -31,10 +32,13 @@ if (!isWhatsApp) {
   window.addEventListener('DOMContentLoaded', () => {
     const isDevTools = Boolean(document.querySelector('meta[name="is-devtools"]'));
     if (isDevTools) {
+      const i18n = getPreloadI18n();
       const accountNameMeta = document.querySelector('meta[name="account-name"]');
-      const accountName = accountNameMeta ? decodeURIComponent(accountNameMeta.getAttribute('content') || '') : 'Account';
+      const accountName = accountNameMeta
+        ? decodeURIComponent(accountNameMeta.getAttribute('content') || '')
+        : i18n.defaultAccountBadge;
       injectUnifiedTitlebar({
-        title: 'DevTools',
+        title: i18n.devToolsTitle,
         badge: accountName,
         iconType: 'devtools',
         controls: ['min', 'max', 'close'],

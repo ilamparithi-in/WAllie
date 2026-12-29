@@ -4,6 +4,7 @@ import { exec } from 'node:child_process';
 import { promisify } from 'node:util';
 import { parseGnomeFontName, getActiveWindow } from '../utils';
 import { resolveGoogleFont } from '../../shared/fonts';
+import { mt } from '../i18n';
 import { NativePromptOptions, NativePromptResult, NativeConfirmOptions } from '../../shared/types';
 import { validate } from './schemas';
 import { z } from 'zod';
@@ -20,8 +21,8 @@ export function registerSystemHandlers(): void {
     const parentWindow = getActiveWindow();
     if (!parentWindow || parentWindow.isDestroyed()) return null;
     const result = await dialog.showOpenDialog(parentWindow, {
-      title: 'Choose Chat Wallpaper Image',
-      filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'bmp'] }],
+      title: mt('main:dialogs.chooseWallpaper.title'),
+      filters: [{ name: mt('main:dialogs.chooseWallpaper.filterImages'), extensions: ['jpg', 'jpeg', 'png', 'webp', 'bmp'] }],
       properties: ['openFile'],
     });
 
@@ -59,10 +60,10 @@ export function registerSystemHandlers(): void {
     const parentWindow = getActiveWindow();
     if (!parentWindow || parentWindow.isDestroyed()) return null;
     const result = await dialog.showOpenDialog(parentWindow, {
-      title: 'Choose Custom CSS Stylesheet',
+      title: mt('main:dialogs.chooseCustomCss.title'),
       filters: [
-        { name: 'CSS Stylesheets', extensions: ['css'] },
-        { name: 'All Files', extensions: ['*'] },
+        { name: mt('main:dialogs.chooseCustomCss.filterCss'), extensions: ['css'] },
+        { name: mt('main:dialogs.chooseCustomCss.filterAll'), extensions: ['*'] },
       ],
       properties: ['openFile'],
     });
@@ -213,10 +214,10 @@ export function registerSystemHandlers(): void {
 
   ipcMain.handle('dialog:show-prompt', async (_event, options: NativePromptOptions): Promise<NativePromptResult> => {
     const parentWindow = getActiveWindow();
-    const buttons = options?.buttons && options.buttons.length > 0 ? options.buttons : ['OK'];
+    const buttons = options?.buttons && options.buttons.length > 0 ? options.buttons : [mt('common:actions.ok')];
     const result = await dialog.showMessageBox(parentWindow!, {
       type: options?.type || 'info',
-      title: options?.title || 'Prompt',
+      title: options?.title || mt('main:dialogs.promptDefaultTitle'),
       message: options?.message || '',
       detail: options?.detail,
       buttons,
@@ -234,13 +235,13 @@ export function registerSystemHandlers(): void {
 
   ipcMain.handle('dialog:show-confirm', async (_event, options: NativeConfirmOptions): Promise<boolean> => {
     const parentWindow = getActiveWindow();
-    const confirmLabel = options?.confirmLabel || 'OK';
-    const cancelLabel = options?.cancelLabel || 'Cancel';
+    const confirmLabel = options?.confirmLabel || mt('common:actions.ok');
+    const cancelLabel = options?.cancelLabel || mt('common:actions.cancel');
     const buttons = [confirmLabel, cancelLabel];
 
     const result = await dialog.showMessageBox(parentWindow!, {
       type: options?.type || 'question',
-      title: options?.title || 'Confirm',
+      title: options?.title || mt('main:dialogs.confirmDefaultTitle'),
       message: options?.message || '',
       detail: options?.detail,
       buttons,

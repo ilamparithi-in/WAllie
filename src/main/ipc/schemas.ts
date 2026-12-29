@@ -74,6 +74,7 @@ export const multiAccountOpenChatBehaviorSchema = z.enum(['all', 'focused', 'dis
 export const multiAccountInlineReplyBehaviorSchema = z.enum(['disabled', 'focused']);
 
 export const globalSettingsSchema = z.object({
+  language: z.string().trim().min(2).max(20).optional(),
   appScale: z.number().min(25).max(500).optional(),
   notificationRetentionDays: z.number().int().min(0).max(3650).optional(),
   themeMode: themeModeSchema.optional(),

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Palette, Type, Image as ImageIcon, Trash2, Upload, Monitor, Code, Check, Loader2, AlertCircle, X, Info, Sun, Moon, Sliders } from 'lucide-react';
 import type { AccountInfo, SystemFontInfo } from '../../../preload';
 import { resolveGoogleFont, resolveGoogleFontUrl } from '../../../shared/fonts';
@@ -59,6 +60,7 @@ const FontCombobox: React.FC<FontComboboxProps> = ({
   preferGoogleFont,
   onTogglePreferGoogleFont,
 }) => {
+  const { t } = useTranslation(['settings', 'common']);
   const [input, setInput] = useState(value);
   const [isOpen, setIsOpen] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
@@ -168,10 +170,10 @@ const FontCombobox: React.FC<FontComboboxProps> = ({
         onChange(target, res.url);
         setIsOpen(false);
       } else {
-        setError(`Font "${target}" does not exist on your system or Google Fonts.`);
+        setError(t('settings:theme.fontNotFound', { font: target }));
       }
     } catch (e) {
-      setError(`Unable to check online font for "${target}". Check your internet connection.`);
+      setError(t('settings:theme.fontCheckFailed', { font: target }));
     } finally {
       setIsChecking(false);
     }
@@ -185,7 +187,7 @@ const FontCombobox: React.FC<FontComboboxProps> = ({
           {label}
         </span>
         <span className="text-[#8696a0] text-[10px]">
-          {value ? `Active: ${value}` : defaultLabel}
+          {value ? t('settings:theme.activeFont', { font: value }) : defaultLabel}
         </span>
       </div>
 
@@ -209,10 +211,10 @@ const FontCombobox: React.FC<FontComboboxProps> = ({
             }
           }}
           placeholder={placeholder}
-          className="w-full bg-[#202c33] text-[#e9edef] pl-3 pr-14 py-2 rounded border border-[#222d34] text-xs outline-none focus:border-[#00a884] placeholder-[#667781] transition-colors"
+          className="w-full bg-[#202c33] text-[#e9edef] ps-3 pe-14 py-2 rounded border border-[#222d34] text-xs outline-none focus:border-[#00a884] placeholder-[#667781] transition-colors"
         />
 
-        <div className="absolute right-2.5 flex items-center gap-1.5">
+        <div className="absolute end-2.5 flex items-center gap-1.5">
           {isChecking && (
             <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00a884]" />
           )}
@@ -225,7 +227,7 @@ const FontCombobox: React.FC<FontComboboxProps> = ({
                 handleApply('');
               }}
               className="text-[#8696a0] hover:text-[#e9edef] p-0.5"
-              title="Clear font"
+              title={t('settings:theme.clearFont')}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -240,7 +242,11 @@ const FontCombobox: React.FC<FontComboboxProps> = ({
             <div className="text-[10.5px] text-[#e5a50a] flex items-start gap-1.5">
               <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
-                <strong>Note:</strong> "{value}" is not a variable-width system font. Custom weights (like WhatsApp's 545 button weight) may not render properly.
+                <Trans
+                  i18nKey="settings:theme.nonVariableFontNote"
+                  values={{ font: value }}
+                  components={{ 0: <strong /> }}
+                />
               </span>
             </div>
           )}
@@ -272,14 +278,14 @@ const FontCombobox: React.FC<FontComboboxProps> = ({
                       setGFontStatus({
                         success: true,
                         message: res.isVariable
-                          ? `Using variable-weight version from Google Fonts`
-                          : `Loaded from Google Fonts (discrete weights).`,
+                          ? t('settings:theme.gfontVariableLoaded')
+                          : t('settings:theme.gfontDiscreteLoaded'),
                       });
                     } else {
-                      setGFontStatus({ success: false, message: `"${value}" is not available on Google Fonts.` });
+                      setGFontStatus({ success: false, message: t('settings:theme.gfontSingleUnavailable', { font: value }) });
                     }
                   } catch {
-                    setGFontStatus({ success: false, message: `Failed to connect to Google Fonts.` });
+                    setGFontStatus({ success: false, message: t('settings:theme.gfontConnectFailed') });
                   } finally {
                     setIsResolvingGFont(false);
                   }
@@ -291,12 +297,15 @@ const FontCombobox: React.FC<FontComboboxProps> = ({
               className="w-3.5 h-3.5 accent-[#00a884] cursor-pointer rounded"
             />
             <span className="text-[11px] text-[#c2c5d1]">
-              Fetch "{value}" from Google Fonts instead {isResolvingGFont ? '(checking...)' : '(to get variable weight file if available)'}
+              {t('settings:theme.fetchFromGoogle', {
+                fonts: `"${value}"`,
+                status: isResolvingGFont ? t('settings:theme.checking') : t('settings:theme.variableHint'),
+              })}
             </span>
           </label>
 
           {gFontStatus && (
-            <div className={`text-[10px] pl-5.5 flex items-center gap-1 ${gFontStatus.success ? 'text-[#00a884]' : 'text-[#f87171]'}`}>
+            <div className={`text-[10px] ps-5.5 flex items-center gap-1 ${gFontStatus.success ? 'text-[#00a884]' : 'text-[#f87171]'}`}>
               {gFontStatus.success ? <Check className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
               <span>{gFontStatus.message}</span>
             </div>
@@ -307,7 +316,7 @@ const FontCombobox: React.FC<FontComboboxProps> = ({
       {isSystemFont && isSystemFontVariable && (
         <div className="text-[10.5px] text-[#00a884] flex items-center gap-1.5 pt-0.5">
           <Check className="w-3 h-3 shrink-0" />
-          <span>Variable-width system font detected. Custom 545 weight supported.</span>
+          <span>{t('settings:theme.singleVariableDetected')}</span>
         </div>
       )}
 
@@ -329,12 +338,12 @@ const FontCombobox: React.FC<FontComboboxProps> = ({
 
       {/* Autocomplete Dropdown */}
       {isOpen && (
-        <div className="absolute z-50 left-0 right-0 top-full mt-1 bg-[#182229] border border-[#222d34] rounded-lg shadow-2xl max-h-56 overflow-y-auto divide-y divide-[#222d34]/50">
+        <div className="absolute z-50 start-0 end-0 top-full mt-1 bg-[#182229] border border-[#222d34] rounded-lg shadow-2xl max-h-56 overflow-y-auto divide-y divide-[#222d34]/50">
           {/* Default Option */}
           <button
             type="button"
             onClick={() => handleApply('')}
-            className="w-full text-left px-3 py-2 text-xs text-[#aebac1] hover:bg-[#202c33] flex items-center justify-between transition-colors"
+            className="w-full text-start px-3 py-2 text-xs text-[#aebac1] hover:bg-[#202c33] flex items-center justify-between transition-colors"
           >
             <span>{defaultLabel}</span>
             {!value && <Check className="w-3.5 h-3.5 text-[#00a884]" />}
@@ -350,7 +359,7 @@ const FontCombobox: React.FC<FontComboboxProps> = ({
                   type="button"
                   key={font}
                   onClick={() => handleApply(font)}
-                  className="w-full text-left px-3 py-2 text-xs hover:bg-[#202c33] flex items-center justify-between transition-colors group"
+                  className="w-full text-start px-3 py-2 text-xs hover:bg-[#202c33] flex items-center justify-between transition-colors group"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
@@ -408,6 +417,7 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
   onImportCustomCss,
   onClearCustomCss,
 }) => {
+  const { t } = useTranslation(['settings', 'common']);
   const [previewWeight, setPreviewWeight] = useState<number>(545);
   const [isResolvingDesktopGFont, setIsResolvingDesktopGFont] = useState(false);
   const [desktopGFontStatus, setDesktopGFontStatus] = useState<{ success: boolean; message: string } | null>(null);
@@ -476,15 +486,15 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
   const activeMonoFont = followSystemFont ? (desktopMonoFont?.name || cleanFamily(monoFontFamily)) : cleanFamily(monoFontFamily);
 
   return (
-    <div className="flex flex-col h-full space-y-4 subpage-animate overflow-y-auto pr-1">
+    <div className="flex flex-col h-full space-y-4 subpage-animate overflow-y-auto pe-1">
       {/* Header */}
       <div className="flex-shrink-0">
         <h3 className="text-sm font-semibold text-[#e9edef] border-b border-[#222d34] pb-2 flex items-center gap-1.5">
           <Palette className="w-4 h-4 text-[#00a884]" />
-          <span>Appearance, Fonts & Wallpaper</span>
+          <span>{t('settings:theme.title')}</span>
         </h3>
         <p className="text-[11px] text-[#8696a0] mt-2 leading-relaxed">
-          Customize typography, wallpapers, and custom CSS per account.
+          {t('settings:theme.description')}
         </p>
       </div>
 
@@ -493,10 +503,10 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
         <div>
           <div className="text-xs font-semibold text-[#e9edef] flex items-center gap-1.5">
             <Palette className="w-3.5 h-3.5 text-[#00a884]" />
-            <span>Application Theme</span>
+            <span>{t('settings:theme.appThemeTitle')}</span>
           </div>
           <div className="text-[10px] text-[#8696a0] mt-0.5">
-            Choose light mode, dark mode, or follow your operating system theme.
+            {t('settings:theme.appThemeDesc')}
           </div>
         </div>
 
@@ -511,8 +521,8 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
             }`}
           >
             <Monitor className="w-5 h-5 mb-1.5 shrink-0" />
-            <span className="text-xs font-semibold">Follow System</span>
-            <span className="text-[9px] opacity-75 mt-0.5">Auto detect</span>
+            <span className="text-xs font-semibold">{t('settings:theme.followSystem')}</span>
+            <span className="text-[9px] opacity-75 mt-0.5">{t('settings:theme.autoDetect')}</span>
           </button>
 
           <button
@@ -525,8 +535,8 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
             }`}
           >
             <Sun className="w-5 h-5 mb-1.5 shrink-0" />
-            <span className="text-xs font-semibold">Light Mode</span>
-            <span className="text-[9px] opacity-75 mt-0.5">App-wide bright</span>
+            <span className="text-xs font-semibold">{t('settings:theme.lightMode')}</span>
+            <span className="text-[9px] opacity-75 mt-0.5">{t('settings:theme.appWideBright')}</span>
           </button>
 
           <button
@@ -539,22 +549,22 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
             }`}
           >
             <Moon className="w-5 h-5 mb-1.5 shrink-0" />
-            <span className="text-xs font-semibold">Dark Mode</span>
-            <span className="text-[9px] opacity-75 mt-0.5">App-wide dark</span>
+            <span className="text-xs font-semibold">{t('settings:theme.darkMode')}</span>
+            <span className="text-[9px] opacity-75 mt-0.5">{t('settings:theme.appWideDark')}</span>
           </button>
         </div>
 
         <div className="text-[10px] text-[#8696a0] bg-[#111b21] p-2 rounded border border-[#222d34] flex items-center gap-1.5">
           <Info className="w-3.5 h-3.5 text-[#00a884] shrink-0" />
-          <span>Per-account dark/light mode can also be customized independently in WhatsApp Web settings (Settings &gt; Chats &gt; Theme).</span>
+          <span>{t('settings:theme.perAccountNote')}</span>
         </div>
       </div>
 
       {/* Target Account Selector Banner */}
       <div className="flex items-center justify-between p-3 bg-[#182229] border border-[#222d34] rounded-lg flex-shrink-0">
         <div>
-          <span className="font-semibold text-xs text-[#e9edef] block">Target Account</span>
-          <span className="text-[10px] text-[#8696a0]">Settings below apply to this account</span>
+          <span className="font-semibold text-xs text-[#e9edef] block">{t('settings:theme.targetAccount')}</span>
+          <span className="text-[10px] text-[#8696a0]">{t('settings:theme.targetAccountDesc')}</span>
         </div>
         <select
           value={selectedAccountId}
@@ -574,7 +584,7 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
         <div className="flex items-center justify-between border-b border-[#222d34] pb-2">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-[#e9edef]">
             <Type className="w-3.5 h-3.5 text-[#00a884]" />
-            <span>Chat Typography</span>
+            <span>{t('settings:theme.typographyTitle')}</span>
           </div>
         </div>
 
@@ -583,10 +593,13 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
           <div className="flex items-center gap-2.5">
             <Monitor className="w-4 h-4 text-[#8696a0]" />
             <div>
-              <div className="text-xs font-medium text-[#e9edef]">Follow System Desktop Font</div>
+              <div className="text-xs font-medium text-[#e9edef]">{t('settings:theme.followSystemFont')}</div>
               <div className="text-[10px] text-[#8696a0]">
-                Apply native desktop UI font ({desktopFont?.name || 'Default'}{desktopFont?.isVariable ? ' - Variable' : ''})
-                {desktopMonoFont?.name ? ` & monospace font (${desktopMonoFont.name})` : ''}
+                {t('settings:theme.followSystemFontDesc', {
+                  name: desktopFont?.name || t('common:status.default'),
+                  variable: desktopFont?.isVariable ? t('settings:theme.variableSuffix') : '',
+                  mono: desktopMonoFont?.name ? t('settings:theme.monoSuffix', { name: desktopMonoFont.name }) : '',
+                })}
               </div>
             </div>
           </div>
@@ -604,7 +617,13 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
               <div className="text-[10.5px] text-[#e5a50a] flex items-start gap-1.5">
                 <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Note:</strong> System desktop {[desktopFont?.name ? `"${desktopFont.name}"` : null, desktopMonoFont?.name ? `"${desktopMonoFont.name}"` : null].filter(Boolean).join(' and ')} may not be variable-width. WhatsApp Web uses custom font weights (like 545 for buttons and tabs), which may not render at their intended intermediate weight.
+                  <Trans
+                    i18nKey="settings:theme.nonVariableSystemNote"
+                    values={{
+                      fonts: [desktopFont?.name ? `"${desktopFont.name}"` : null, desktopMonoFont?.name ? `"${desktopMonoFont.name}"` : null].filter(Boolean).join(' / '),
+                    }}
+                    components={{ 0: <strong /> }}
+                  />
                 </span>
               </div>
             )}
@@ -641,18 +660,18 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
                       if (resolvedRegularUrl || resolvedMonoUrl) {
                         setDesktopGFontStatus({
                           success: true,
-                          message: 'Google Fonts version active.',
+                          message: t('settings:theme.gfontActive'),
                         });
                       } else {
                         setDesktopGFontStatus({
                           success: false,
-                          message: `Fonts are not available on Google Fonts.`,
+                          message: t('settings:theme.gfontUnavailable'),
                         });
                       }
                     } catch {
                       setDesktopGFontStatus({
                         success: false,
-                        message: `Failed to connect to Google Fonts.`,
+                        message: t('settings:theme.gfontConnectFailed'),
                       });
                     } finally {
                       setIsResolvingDesktopGFont(false);
@@ -666,12 +685,15 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
                 className="w-3.5 h-3.5 accent-[#00a884] cursor-pointer rounded"
               />
               <span className="text-[11px] text-[#c2c5d1]">
-                Fetch {[desktopFont?.name ? `"${desktopFont.name}"` : null, desktopMonoFont?.name ? `"${desktopMonoFont.name}"` : null].filter(Boolean).join(' & ')} from Google Fonts instead {isResolvingDesktopGFont ? '(checking...)' : '(to get variable weight file if available)'}
+                {t('settings:theme.fetchFromGoogle', {
+                  fonts: [desktopFont?.name ? `"${desktopFont.name}"` : null, desktopMonoFont?.name ? `"${desktopMonoFont.name}"` : null].filter(Boolean).join(' & '),
+                  status: isResolvingDesktopGFont ? t('settings:theme.checking') : t('settings:theme.variableHint'),
+                })}
               </span>
             </label>
 
             {desktopGFontStatus && (
-              <div className={`text-[10px] pl-5.5 flex items-center gap-1 ${desktopGFontStatus.success ? 'text-[#00a884]' : 'text-[#f87171]'}`}>
+              <div className={`text-[10px] ps-5.5 flex items-center gap-1 ${desktopGFontStatus.success ? 'text-[#00a884]' : 'text-[#f87171]'}`}>
                 {desktopGFontStatus.success ? <Check className="w-3 h-3" /> : <AlertCircle className="w-3 h-3" />}
                 <span>{desktopGFontStatus.message}</span>
               </div>
@@ -682,7 +704,7 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
         {followSystemFont && desktopFont?.name && desktopFont.isVariable && (!desktopMonoFont?.name || desktopMonoFont.isVariable) && (
           <div className="text-[10.5px] text-[#00a884] flex items-center gap-1.5 px-1">
             <Check className="w-3.5 h-3.5 shrink-0" />
-            <span>Your desktop fonts are variable-width fonts. Custom 545 weight supported.</span>
+            <span>{t('settings:theme.systemVariableDetected')}</span>
           </div>
         )}
 
@@ -690,33 +712,33 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
           <div className="space-y-4 pt-1">
             {/* Unified Primary Font Picker */}
             <FontCombobox
-              label="Primary Chat Font"
-              sublabel="Type to search system fonts or enter any Google Font"
+              label={t('settings:theme.primaryFontLabel')}
+              sublabel={t('settings:theme.primaryFontSublabel')}
               value={fontFamily}
               onChange={onUpdateFont}
               systemFonts={systemFonts}
               systemFontsMeta={systemFontsMeta}
               preferGoogleFont={preferGoogleFont}
               onTogglePreferGoogleFont={onTogglePreferGoogleFont}
-              placeholder="Search system fonts or type Google Font (e.g. Poppins, Outfit, Inter)..."
+              placeholder={t('settings:theme.primaryFontPlaceholder')}
               icon={Type}
-              defaultLabel="WhatsApp Default Font"
+              defaultLabel={t('settings:theme.defaultWhatsAppFont')}
             />
 
             {/* Unified Monospace Code Font Picker */}
             <div className="pt-2 border-t border-[#222d34]">
               <FontCombobox
-                label="Monospace Font (Code Blocks)"
-                sublabel="Used for formatted code snippets and monospace text"
+                label={t('settings:theme.monoFontLabel')}
+                sublabel={t('settings:theme.monoFontSublabel')}
                 value={monoFontFamily}
                 onChange={onUpdateMonoFont}
                 systemFonts={systemMonoFonts}
                 systemFontsMeta={systemMonoFontsMeta}
                 preferGoogleFont={preferGoogleMonoFont}
                 onTogglePreferGoogleFont={onTogglePreferGoogleMonoFont}
-                placeholder="Search monospace fonts or type Google Font (e.g. JetBrains Mono, Fira Code)..."
+                placeholder={t('settings:theme.monoFontPlaceholder')}
                 icon={Code}
-                defaultLabel="Default Monospace Font"
+                defaultLabel={t('settings:theme.defaultMonoFont')}
               />
             </div>
           </div>
@@ -725,9 +747,9 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
         {/* Authentic WhatsApp Chat Conversation Preview */}
         <div className="chat-conversation-preview rounded-lg border border-[#222d34] bg-[#0b141a] p-3 space-y-2.5 overflow-hidden shadow-sm">
           <div className="flex items-center justify-between text-[11px] text-[#8696a0] pb-1 border-b border-[#182229]">
-            <span className="font-medium text-[#c2c5d1]">Conversation Preview</span>
-            <span className="text-[10px] text-[#8696a0] font-mono truncate max-w-[240px]">
-              {activeBodyFont || 'Default'} • {activeMonoFont || 'Default Code'}
+            <span className="font-medium text-[#c2c5d1]">{t('settings:theme.previewTitle')}</span>
+            <span dir="ltr" className="text-[10px] text-[#8696a0] font-mono truncate max-w-[240px]">
+              {activeBodyFont || t('common:status.default')} • {activeMonoFont || t('settings:theme.defaultCode')}
             </span>
           </div>
 
@@ -735,7 +757,7 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
           <div className="space-y-2 py-1">
             {/* Outgoing Message Bubble */}
             <div className="flex justify-end">
-              <div className="max-w-[85%] rounded-lg rounded-tr-none bg-[#005c4b] px-3 py-1.5 text-[#e9edef] shadow-sm">
+              <div className="max-w-[85%] rounded-lg rounded-se-none bg-[#005c4b] px-3 py-1.5 text-[#e9edef] shadow-sm">
                 <div
                   className="text-[13px] leading-relaxed"
                   style={{
@@ -744,7 +766,7 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
                       : 'inherit',
                   }}
                 >
-                  Hey! How does the new chat typography look?
+                  {t('settings:theme.previewOutgoing')}
                 </div>
                 <div className="flex items-center justify-end gap-1 text-[10px] text-[#8696a0] mt-0.5">
                   <span>10:42 AM</span>
@@ -755,7 +777,7 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
 
             {/* Incoming Message Bubble */}
             <div className="flex justify-start">
-              <div className="max-w-[85%] rounded-lg rounded-tl-none bg-[#202c33] px-3 py-1.5 text-[#e9edef] shadow-sm space-y-1.5">
+              <div className="max-w-[85%] rounded-lg rounded-ss-none bg-[#202c33] px-3 py-1.5 text-[#e9edef] shadow-sm space-y-1.5">
                 <div
                   className="text-[13px] leading-relaxed"
                   style={{
@@ -764,12 +786,13 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
                       : 'inherit',
                   }}
                 >
-                  Looks clean! Here is a code block test:
+                  {t('settings:theme.previewIncoming')}
                 </div>
 
                 {/* Monospace Code Block */}
                 <div
-                  className="bg-[#111b21] p-2 rounded border border-[#2a3942] text-[11.5px] text-[#00a884] overflow-x-auto leading-normal"
+                  dir="ltr"
+                  className="bg-[#111b21] p-2 rounded border border-[#2a3942] text-[11.5px] text-[#00a884] overflow-x-auto leading-normal text-start"
                   style={{
                     fontFamily: activeMonoFont
                       ? `"${activeMonoFont}", ui-monospace, monospace`
@@ -789,7 +812,7 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
             <div className="pt-2.5 border-t border-[#182229] space-y-2 px-1">
               <div className="flex items-center justify-between text-[11px]">
                 <div className="flex items-center gap-2">
-                  <span className="text-[#8696a0] font-medium">Weight Slider:</span>
+                  <span className="text-[#8696a0] font-medium">{t('settings:theme.weightSlider')}</span>
                   <span className="font-mono text-[#00a884] font-bold bg-[#00a884]/10 px-1.5 py-0.5 rounded border border-[#00a884]/20 text-[10px]">
                     {previewWeight}
                   </span>
@@ -829,13 +852,13 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
               {/* Sample WhatsApp UI Button & Text rendered at current preview weight */}
               <div className="flex items-center justify-between pt-1">
                 <div
-                  className="text-[12px] text-[#e9edef] truncate mr-2"
+                  className="text-[12px] text-[#e9edef] truncate me-2"
                   style={{
                     fontFamily: activeBodyFont ? `"${activeBodyFont}", system-ui, sans-serif` : 'inherit',
                     fontWeight: previewWeight,
                   }}
                 >
-                  Sample text at weight {previewWeight}: The quick brown fox jumps over the lazy dog.
+                  {t('settings:theme.sampleText', { weight: previewWeight })}
                 </div>
                 <button
                   type="button"
@@ -845,7 +868,7 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
                     fontWeight: previewWeight,
                   }}
                 >
-                  Join community ({previewWeight})
+                  {t('settings:theme.joinCommunityBtn', { weight: previewWeight })}
                 </button>
               </div>
             </div>
@@ -858,20 +881,20 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
         <div className="flex items-center justify-between border-b border-[#222d34] pb-2">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-[#e9edef]">
             <ImageIcon className="w-3.5 h-3.5 text-[#00a884]" />
-            <span>Chat Pane Wallpaper</span>
+            <span>{t('settings:theme.wallpaperTitle')}</span>
           </div>
           <span className="text-[9px] bg-[#53bdeb]/15 text-[#53bdeb] border border-[#53bdeb]/20 px-1.5 py-0.5 rounded font-semibold select-none whitespace-nowrap">
-            Extension
+            {t('settings:theme.wallpaperBadge')}
           </span>
         </div>
 
         <div className="flex items-center justify-between gap-4">
-          <div className="flex-1 min-w-0 pr-2">
+          <div className="flex-1 min-w-0 pe-2">
             <div className="font-medium text-[#e9edef] text-[11px] mb-0.5">
-              Custom Wallpaper & Darkening
+              {t('settings:theme.wallpaperSubTitle')}
             </div>
             <p className="text-[10px] text-[#8696a0] leading-relaxed">
-              Custom chat pane wallpaper, opacity overlay, and display fitting are configured per-account in WAllie - REsponsive.
+              {t('settings:theme.wallpaperDesc')}
             </p>
           </div>
           <button
@@ -886,17 +909,17 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
               });
             }}
             className="px-2.5 py-1 bg-[#202c33] hover:bg-[#2a3942] active:scale-[0.98] text-[#e9edef] hover:text-[#00a884] rounded text-xs font-medium border border-[#2c3943] transition-all flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00a884]/60"
-            title="Configure Wallpaper in extension options"
+            title={t('settings:theme.configureWallpaperTitle')}
           >
             <Sliders className="w-3.5 h-3.5 text-[#00a884]" />
-            <span>Configure...</span>
+            <span>{t('settings:theme.configureBtn')}</span>
           </button>
         </div>
       </section>
 
       {/* Preset Themes Section */}
       <div className="p-3.5 bg-[#182229] border border-[#222d34] rounded-lg space-y-2 flex-shrink-0">
-        <div className="text-xs font-semibold text-[#e9edef]">Preset Themes</div>
+        <div className="text-xs font-semibold text-[#e9edef]">{t('settings:theme.presetThemes')}</div>
         <div className="flex gap-2 flex-wrap">
           <button
             onClick={() => handleSelectPresetTheme('none')}
@@ -905,7 +928,7 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
               : 'bg-[#202c33] text-[#aebac1] border-[#222d34] hover:bg-[#2a3942]'
               }`}
           >
-            Default Theme
+            {t('settings:theme.defaultTheme')}
           </button>
           <button
             onClick={() => handleSelectPresetTheme('oled')}
@@ -914,7 +937,7 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
               : 'bg-[#202c33] text-[#aebac1] border-[#222d34] hover:bg-[#2a3942]'
               }`}
           >
-            OLED Dark
+            {t('settings:theme.oledDark')}
           </button>
           <button
             onClick={() => handleSelectPresetTheme('compact')}
@@ -923,7 +946,7 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
               : 'bg-[#202c33] text-[#aebac1] border-[#222d34] hover:bg-[#2a3942]'
               }`}
           >
-            Compact UI
+            {t('settings:theme.compactUi')}
           </button>
         </div>
       </div>
@@ -932,8 +955,8 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
       <div className="p-3.5 bg-[#182229] border border-[#222d34] rounded-lg flex flex-col space-y-2.5 flex-shrink-0">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <span className="text-xs font-semibold text-[#e9edef] block">Custom CSS Stylesheet</span>
-            <span className="text-[10px] text-[#8696a0] block truncate">Paste raw CSS overrides or import community stylesheets (e.g. Catppuccin)</span>
+            <span className="text-xs font-semibold text-[#e9edef] block">{t('settings:theme.customCssTitle')}</span>
+            <span className="text-[10px] text-[#8696a0] block truncate">{t('settings:theme.customCssDesc')}</span>
           </div>
           <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
             <button
@@ -941,7 +964,7 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
               className="px-3 py-1.5 bg-[#202c33] hover:bg-[#2a3942] text-[#e9edef] border border-[#222d34] rounded text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
             >
               <Upload className="w-3.5 h-3.5 text-[#00a884] shrink-0" />
-              <span>Import .css</span>
+              <span>{t('settings:theme.importCss')}</span>
             </button>
             {customCss && (
               <button
@@ -949,17 +972,18 @@ export const ThemeSettingsPage: React.FC<ThemeSettingsPageProps> = ({
                 className="px-2.5 py-1.5 bg-[#202c33] hover:bg-[#ef4444]/20 hover:text-[#ef4444] text-[#aebac1] border border-[#222d34] rounded text-xs font-medium inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0"
               >
                 <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                <span>Clear</span>
+                <span>{t('common:actions.clear')}</span>
               </button>
             )}
           </div>
         </div>
 
         <textarea
+          dir="ltr"
           value={customCss}
           onChange={(e) => handleCssChange(e.target.value)}
-          placeholder="/* Type or paste custom CSS rules here. Injected instantly without page reload. */"
-          className="w-full h-36 bg-[#111b21] text-[#e9edef] p-3 rounded border border-[#222d34] font-mono text-[11px] resize-none outline-none focus:border-[#00a884] placeholder-[#667781] leading-relaxed"
+          placeholder={t('settings:theme.customCssPlaceholder')}
+          className="w-full h-36 bg-[#111b21] text-[#e9edef] p-3 rounded border border-[#222d34] font-mono text-[11px] resize-none outline-none focus:border-[#00a884] placeholder-[#667781] leading-relaxed text-start"
         />
       </div>
     </div>

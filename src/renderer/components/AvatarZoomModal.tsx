@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, RotateCcw } from 'lucide-react';
 import { Modal } from './Modal';
 
@@ -8,6 +9,7 @@ interface AvatarZoomModalProps {
 }
 
 export const AvatarZoomModal: React.FC<AvatarZoomModalProps> = ({ data, onClose }) => {
+  const { t } = useTranslation(['dialogs']);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -58,7 +60,7 @@ export const AvatarZoomModal: React.FC<AvatarZoomModalProps> = ({ data, onClose 
       {/* Top header bar */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="absolute top-0 left-0 right-0 h-14 px-6 flex items-center justify-between z-20 bg-black/40 backdrop-blur-sm border-b border-white/5 pointer-events-auto"
+        className="absolute top-0 start-0 end-0 h-14 px-6 flex items-center justify-between z-20 bg-black/40 backdrop-blur-sm border-b border-white/5 pointer-events-auto"
       >
         <div className="flex items-center gap-2 max-w-[70%]">
           <span className="text-[#e9edef] text-sm font-semibold truncate">
@@ -69,8 +71,8 @@ export const AvatarZoomModal: React.FC<AvatarZoomModalProps> = ({ data, onClose 
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-[#8696a0] mr-2 hidden sm:inline-block">
-            Scroll to zoom • Drag to pan • Esc to close
+          <span className="text-[11px] text-[#8696a0] me-2 hidden sm:inline-block">
+            {t('dialogs:avatarZoom.controlsHint')}
           </span>
           {zoom > 1 && (
             <button
@@ -79,7 +81,7 @@ export const AvatarZoomModal: React.FC<AvatarZoomModalProps> = ({ data, onClose 
                 setPan({ x: 0, y: 0 });
               }}
               className="p-1.5 text-[#8696a0] hover:text-[#e9edef] rounded-lg bg-[#202c33] hover:bg-[#2a3942] border border-[#2c3943] transition-colors"
-              title="Reset Zoom"
+              title={t('dialogs:avatarZoom.resetZoom')}
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -87,7 +89,7 @@ export const AvatarZoomModal: React.FC<AvatarZoomModalProps> = ({ data, onClose 
           <button
             onClick={onClose}
             className="p-1.5 text-[#8696a0] hover:text-[#e9edef] rounded-lg bg-[#202c33] hover:bg-[#2a3942] border border-[#2c3943] transition-colors"
-            title="Close (Esc)"
+            title={t('dialogs:avatarZoom.closeEsc')}
           >
             <X className="w-4 h-4" />
           </button>

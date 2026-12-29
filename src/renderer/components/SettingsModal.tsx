@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, Puzzle, Palette, Database, Bell, Settings as SettingsIcon, Shield, ArrowLeft, Users, RotateCw, User, Download, Copy, Check, Sliders, ExternalLink } from 'lucide-react';
 import type { AccountInfo, GlobalSettings, AppVersionInfo, AccountSettings, SystemFontInfo } from '../../preload';
 import { GeneralSettingsPage } from './settings/GeneralSettingsPage';
@@ -30,19 +31,19 @@ type PageType = 'main' | 'extensions' | 'css' | 'storage' | 'notifications' | 'g
 const SETTINGS_MENU_ITEMS: {
   page: PageType;
   icon: React.ElementType;
-  title: string;
-  description: string;
+  titleKey: string;
+  descriptionKey: string;
 }[] = [
-    { page: 'accounts', icon: User, title: 'Manage Accounts', description: 'Customize account names and emojis' },
-    { page: 'general', icon: SettingsIcon, title: 'General Settings', description: 'Tray, desktop alerts & dismissal timeout, GPU acceleration' },
-    { page: 'downloads', icon: Download, title: 'Downloads', description: 'Default folder, Save As dialog, and file click behavior' },
-    { page: 'preload', icon: Users, title: 'Accounts to load on launch', description: 'Select which accounts get preloaded in the background' },
-    { page: 'permissions', icon: Shield, title: 'Browser permissions', description: 'Manage camera, mic, notifications, geolocation, and clipboard access' },
-    { page: 'extensions', icon: Puzzle, title: 'Chrome Extensions', description: 'Manage helper extensions and plugins' },
-    { page: 'css', icon: Palette, title: 'Appearance, Fonts & Themes', description: 'Customize fonts, preset themes, and CSS' },
-    { page: 'storage', icon: Database, title: 'Storage & Cache', description: 'Inspect sizes, clear browser media or cache' },
-    { page: 'notifications', icon: Bell, title: 'Notification History', description: 'View and search desktop alert logs' },
-    { page: 'advanced', icon: Sliders, title: 'Advanced Settings', description: 'Desktop enhancements & window behavior' },
+    { page: 'accounts', icon: User, titleKey: 'settings:modal.menu.accounts.title', descriptionKey: 'settings:modal.menu.accounts.description' },
+    { page: 'general', icon: SettingsIcon, titleKey: 'settings:modal.menu.general.title', descriptionKey: 'settings:modal.menu.general.description' },
+    { page: 'downloads', icon: Download, titleKey: 'settings:modal.menu.downloads.title', descriptionKey: 'settings:modal.menu.downloads.description' },
+    { page: 'preload', icon: Users, titleKey: 'settings:modal.menu.preload.title', descriptionKey: 'settings:modal.menu.preload.description' },
+    { page: 'permissions', icon: Shield, titleKey: 'settings:modal.menu.permissions.title', descriptionKey: 'settings:modal.menu.permissions.description' },
+    { page: 'extensions', icon: Puzzle, titleKey: 'settings:modal.menu.extensions.title', descriptionKey: 'settings:modal.menu.extensions.description' },
+    { page: 'css', icon: Palette, titleKey: 'settings:modal.menu.css.title', descriptionKey: 'settings:modal.menu.css.description' },
+    { page: 'storage', icon: Database, titleKey: 'settings:modal.menu.storage.title', descriptionKey: 'settings:modal.menu.storage.description' },
+    { page: 'notifications', icon: Bell, titleKey: 'settings:modal.menu.notifications.title', descriptionKey: 'settings:modal.menu.notifications.description' },
+    { page: 'advanced', icon: Sliders, titleKey: 'settings:modal.menu.advanced.title', descriptionKey: 'settings:modal.menu.advanced.description' },
   ];
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -56,6 +57,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onCurrentPageChange,
   onOpenAddAccount,
 }) => {
+  const { t } = useTranslation(['settings', 'common']);
   const modalRef = useRef<HTMLDivElement>(null);
   const menuContainerRef = useRef<HTMLDivElement>(null);
   const [activePage, setActivePage] = useState<PageType>('main');
@@ -571,7 +573,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const containerClass = isDetached
     ? 'w-full h-full relative flex flex-col bg-[#111b21] select-text settings-modal-drawer m-0 p-0 border-none'
-    : `fixed top-[28px] right-0 bottom-0 z-50 w-[450px] bg-[#111b21] border-l border-[#222d34] shadow-2xl flex flex-col transform transition-transform duration-300 ease-[cubic-bezier(0.1,0.9,0.2,1)] select-text settings-modal-drawer m-0 p-0 ${isOpen ? 'translate-x-0' : 'translate-x-full pointer-events-none invisible'
+    : `fixed top-[28px] end-0 bottom-0 z-50 w-[450px] bg-[#111b21] border-s border-[#222d34] shadow-2xl flex flex-col transform transition-transform duration-300 ease-[cubic-bezier(0.1,0.9,0.2,1)] select-text settings-modal-drawer m-0 p-0 ${isOpen ? 'translate-x-0' : 'translate-x-full rtl:-translate-x-full pointer-events-none invisible'
     }`;
 
   return (
@@ -594,7 +596,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {activePage === 'main' ? (
           <div id="settings-dialog-title" className="flex items-center gap-2 text-[#e9edef] font-medium text-sm">
             <SettingsIcon className="w-4 h-4 text-[#00a884]" />
-            <span>Application Settings</span>
+            <span>{t('settings:modal.title')}</span>
           </div>
         ) : (
           <button
@@ -605,17 +607,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             onMouseDown={(e) => e.preventDefault()}
             className="flex items-center gap-2 text-[#00a884] font-medium text-sm hover:text-[#00c298] transition-colors focus-visible:ring-2 focus-visible:ring-[#00a884] focus-visible:outline-none"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
             <span id="settings-dialog-title" className="text-[#e9edef] font-semibold text-xs">
-              {activePage === 'general' && 'General Settings'}
-              {activePage === 'downloads' && 'Downloads'}
-              {activePage === 'preload' && 'Accounts to load on launch'}
-              {activePage === 'permissions' && 'Browser permissions'}
-              {activePage === 'extensions' && 'Chrome Extensions'}
-              {activePage === 'css' && 'Appearance, Fonts & Themes'}
-              {activePage === 'storage' && 'Storage & Cache'}
-              {activePage === 'notifications' && 'Notification History'}
-              {activePage === 'accounts' && 'Manage Accounts'}
+              {activePage === 'general' && t('settings:modal.menu.general.title')}
+              {activePage === 'downloads' && t('settings:modal.menu.downloads.title')}
+              {activePage === 'preload' && t('settings:modal.menu.preload.title')}
+              {activePage === 'permissions' && t('settings:modal.menu.permissions.title')}
+              {activePage === 'extensions' && t('settings:modal.menu.extensions.title')}
+              {activePage === 'css' && t('settings:modal.menu.css.title')}
+              {activePage === 'storage' && t('settings:modal.menu.storage.title')}
+              {activePage === 'notifications' && t('settings:modal.menu.notifications.title')}
+              {activePage === 'accounts' && t('settings:modal.menu.accounts.title')}
+              {activePage === 'advanced' && t('settings:modal.menu.advanced.title')}
             </span>
           </button>
         )}
@@ -628,8 +631,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               }}
               onMouseDown={(e) => e.preventDefault()}
               tabIndex={-1}
-              title="Open in new window"
-              aria-label="Open settings in a separate window"
+              title={t('settings:modal.openInNewWindow')}
+              aria-label={t('settings:modal.openInNewWindowAria')}
               className="p-1 rounded hover:bg-[#111b21] text-[#8696a0] hover:text-[#e9edef] transition-colors focus-visible:ring-2 focus-visible:ring-[#00a884] focus-visible:outline-none cursor-pointer"
             >
               <ExternalLink className="w-4 h-4" />
@@ -643,8 +646,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             }}
             onMouseDown={(e) => e.preventDefault()}
             tabIndex={-1}
-            title="Close Settings"
-            aria-label="Close Settings"
+            title={t('settings:modal.closeSettings')}
+            aria-label={t('settings:modal.closeSettings')}
             className="p-1 rounded hover:bg-[#111b21] text-[#8696a0] hover:text-[#e9edef] transition-colors focus-visible:ring-2 focus-visible:ring-[#00a884] focus-visible:outline-none cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -655,12 +658,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {/* Modal Body / Drawer Content */}
       <div className="flex-grow relative overflow-hidden bg-[#111b21] settings-modal-body">
         {/* Main Menu Page */}
-        <div className={`absolute inset-0 p-4 overflow-y-auto transition-transform duration-300 ease-in-out flex flex-col ${activePage === 'main' ? 'translate-x-0' : '-translate-x-full pointer-events-none invisible'
+        <div className={`absolute inset-0 p-4 overflow-y-auto transition-transform duration-300 ease-in-out flex flex-col ${activePage === 'main' ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full pointer-events-none invisible'
           }`}>
           <div
             ref={menuContainerRef}
             role="navigation"
-            aria-label="Settings Categories"
+            aria-label={t('settings:modal.categoriesAriaLabel')}
             onKeyDown={(e) => {
               if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
               const container = menuContainerRef.current;
@@ -693,14 +696,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   key={item.page}
                   onClick={() => setActivePage(item.page)}
                   onMouseDown={(e) => e.preventDefault()}
-                  className="flex items-center gap-3.5 p-3 rounded-lg bg-[#182229] border border-[#222d34] hover:bg-[#202c33] hover:border-[#374248] text-left transition-all settings-menu-card focus-visible:ring-2 focus-visible:ring-[#00a884] focus-visible:outline-none"
+                  className="flex items-center gap-3.5 p-3 rounded-lg bg-[#182229] border border-[#222d34] hover:bg-[#202c33] hover:border-[#374248] text-start transition-all settings-menu-card focus-visible:ring-2 focus-visible:ring-[#00a884] focus-visible:outline-none"
                 >
                   <div className="w-8 h-8 rounded-full bg-[#202c33] settings-icon-bubble flex items-center justify-center text-[#00a884] flex-shrink-0">
                     <IconComponent className="w-4 h-4" />
                   </div>
                   <div className="flex-grow min-w-0">
-                    <div className="font-semibold text-[#e9edef] text-[12px]">{item.title}</div>
-                    <div className="text-[10px] text-[#8696a0] mt-0.5">{item.description}</div>
+                    <div className="font-semibold text-[#e9edef] text-[12px]">{t(item.titleKey)}</div>
+                    <div className="text-[10px] text-[#8696a0] mt-0.5">{t(item.descriptionKey)}</div>
                   </div>
                 </button>
               );
@@ -713,17 +716,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
               <div className="text-sm font-bold text-[#e9edef] tracking-wide">WAllie</div>
               <div className="text-[10px] text-[#8696a0] mt-1 leading-normal max-w-[320px] mx-auto">
-                Unofficial Electron-based WhatsApp Client for Linux with Multi-account and Extensions Support
+                {t('settings:modal.aboutDescription')}
               </div>
               {/* Dynamic Version & Build Info */}
               <div className="flex items-center justify-center mt-2">
-                <span className="text-[11px] font-mono font-medium text-[#d1d7db]">
+                <span dir="ltr" className="text-[11px] font-mono font-medium text-[#d1d7db]">
                   {versionInfo ? versionInfo.displayVersion : 'v1.0.0'}
                 </span>
               </div>
 
               <div className="text-[10px] text-[#8696a0] mt-1 flex items-center justify-center gap-1.5">
-                <span>MIT License • By Ilamparithi M</span>
+                <span>{t('settings:modal.licenseBy')}</span>
                 {versionInfo && (
                   <>
                     <span>•</span>
@@ -735,18 +738,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         setCopiedVersion(true);
                         setTimeout(() => setCopiedVersion(false), 2000);
                       }}
-                      title="Copy build diagnostics to clipboard"
+                      title={t('settings:modal.copyDiagnosticsTitle')}
                       className="text-[#8696a0] hover:text-[#00a884] transition-colors inline-flex items-center gap-1 cursor-pointer bg-transparent border-none p-0 text-[10px]"
                     >
                       {copiedVersion ? (
                         <>
                           <Check className="w-3 h-3 text-[#00a884]" />
-                          <span className="text-[#00a884] font-medium">Copied!</span>
+                          <span className="text-[#00a884] font-medium">{t('settings:modal.copied')}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3 h-3" />
-                          <span className="underline hover:text-[#00a884]">Copy details</span>
+                          <span className="underline hover:text-[#00a884]">{t('settings:modal.copyDetails')}</span>
                         </>
                       )}
                     </button>
@@ -762,7 +765,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   onMouseDown={(e) => e.preventDefault()}
                   className="text-[#00a884] hover:text-[#00c298] transition-colors underline font-medium text-[10px] cursor-pointer bg-transparent border-none p-0 focus-visible:ring-2 focus-visible:ring-[#00a884] focus-visible:outline-none"
                 >
-                  View Legal Disclaimer
+                  {t('settings:modal.viewDisclaimer')}
                 </button>
                 <button
                   onClick={(e) => {
@@ -772,7 +775,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   onMouseDown={(e) => e.preventDefault()}
                   className="text-[#8696a0] hover:text-[#e9edef] transition-colors underline font-medium text-[10px] cursor-pointer bg-transparent border-none p-0 focus-visible:ring-2 focus-visible:ring-[#00a884] focus-visible:outline-none"
                 >
-                  Open Wallie DevTools
+                  {t('settings:modal.openDevTools')}
                 </button>
               </div>
               <div className="flex items-center justify-center gap-3 mt-3">
@@ -782,7 +785,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   rel="noopener noreferrer"
                   className="text-[#00a884] hover:text-[#00c298] transition-colors underline font-medium text-[11px]"
                 >
-                  Leave a star! ⭐
+                  {t('settings:modal.leaveStar')}
                 </a>
                 <span className="text-[#374248]">•</span>
                 <a
@@ -791,7 +794,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   rel="noopener noreferrer"
                   className="text-[#00a884] hover:text-[#00c298] transition-colors underline font-medium text-[11px]"
                 >
-                  Donate 💖
+                  {t('settings:modal.donate')}
                 </a>
               </div>
             </div>
@@ -799,7 +802,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Details Sub-pages Container */}
-        <div className={`absolute inset-0 p-4 overflow-y-auto transition-transform duration-300 ease-in-out bg-[#111b21] settings-subpage-container ${activePage !== 'main' ? 'translate-x-0' : 'translate-x-full pointer-events-none invisible'
+        <div className={`absolute inset-0 p-4 overflow-y-auto transition-transform duration-300 ease-in-out bg-[#111b21] settings-subpage-container ${activePage !== 'main' ? 'translate-x-0' : 'translate-x-full rtl:-translate-x-full pointer-events-none invisible'
           }`}>
           {(() => {
             const subPage = activePage !== 'main' ? activePage : lastSubPage;
@@ -956,8 +959,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="flex items-center gap-2.5">
             <RotateCw className="w-4 h-4 text-[#00a884]" />
             <div>
-              <div className="font-semibold text-[#e9edef] text-[11px]">Reload required</div>
-              <div className="text-[10px] text-[#8696a0] mt-0.5">Please reload the page to apply your changes.</div>
+              <div className="font-semibold text-[#e9edef] text-[11px]">{t('settings:modal.reloadRequired')}</div>
+              <div className="text-[10px] text-[#8696a0] mt-0.5">{t('settings:modal.reloadRequiredDesc')}</div>
             </div>
           </div>
           <button
@@ -971,7 +974,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             }}
             className="px-3.5 py-1.5 bg-[#00a884] hover:bg-[#00c298] text-[#111b21] font-bold rounded transition-colors text-[11px] whitespace-nowrap shadow-sm"
           >
-            Reload Page
+            {t('settings:modal.reloadPage')}
           </button>
         </div>
       )}

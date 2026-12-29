@@ -1,4 +1,5 @@
 const { ipcRenderer } = require('electron');
+import { getPreloadI18n } from './i18n';
 
 interface SvgNode {
   tag: string;
@@ -40,7 +41,7 @@ export function showGuestToast(
     Object.assign(container.style, {
       position: 'fixed',
       bottom: '16px',
-      right: '16px',
+      insetInlineEnd: '16px',
       zIndex: '999999',
       display: 'flex',
       flexDirection: 'column',
@@ -70,16 +71,35 @@ export function showGuestToast(
         0% { opacity: 1; transform: translateX(0); }
         100% { opacity: 0; transform: translateX(100%); }
       }
+      @keyframes win10ToastEnterRtl {
+        0% { opacity: 0; transform: translateX(-100%); }
+        100% { opacity: 1; transform: translateX(0); }
+      }
+      @keyframes win10ToastExitRtl {
+        0% { opacity: 1; transform: translateX(0); }
+        100% { opacity: 0; transform: translateX(-100%); }
+      }
       .wallie-toast-enter {
         animation: win10ToastEnter 0.3s cubic-bezier(0.1, 0.9, 0.2, 1) forwards !important;
       }
       .wallie-toast-exit {
         animation: win10ToastExit 0.3s cubic-bezier(0.1, 0.9, 0.2, 1) forwards !important;
       }
+      [dir="rtl"] .wallie-toast-enter {
+        animation-name: win10ToastEnterRtl !important;
+      }
+      [dir="rtl"] .wallie-toast-exit {
+        animation-name: win10ToastExitRtl !important;
+      }
     `;
     (document.head || document.documentElement).appendChild(style);
   }
 
+  const i18n = getPreloadI18n();
+  container.dir = i18n.dir;
+  container.style.insetInlineEnd = '16px';
+  container.style.left = '';
+  container.style.right = '';
   const isCancelled = msg.toLowerCase().includes('cancel');
   const isReloadAction = action?.type === 'reload-account';
   const canReopen = Boolean(isCancelled && url);
@@ -122,9 +142,10 @@ export function showGuestToast(
     transition: 'background 0.2s, border-color 0.2s',
   });
 
+  toast.dir = i18n.dir;
   if (canReopen) {
     toast.style.cursor = 'pointer';
-    toast.title = 'Click to reopen prompt';
+    toast.title = i18n.clickToReopenPrompt;
     toast.addEventListener('mouseenter', () => {
       toast.style.background = '#25323a';
       toast.style.borderColor = 'rgba(241, 92, 109, 0.8)';
@@ -242,7 +263,7 @@ export function showGuestToast(
       color: '#f15c6d',
       fontWeight: '500',
     });
-    hintEl.textContent = 'Click to reopen prompt';
+    hintEl.textContent = i18n.clickToReopenPrompt;
     textCol.appendChild(hintEl);
   }
 
@@ -280,7 +301,7 @@ export function showGuestToast(
   // Close (X) button
   const closeBtn = document.createElement('button');
   closeBtn.className = 'wallie-toast-close';
-  closeBtn.title = 'Dismiss';
+  closeBtn.title = i18n.dismiss;
   Object.assign(closeBtn.style, {
     background: 'transparent',
     border: 'none',

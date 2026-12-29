@@ -12,6 +12,7 @@ import {
 } from '../extensions';
 import { getAccountById, getPreloadPath } from '../utils';
 import { getInitialWindowSize, openSettingsWindow } from '../window';
+import { mt } from '../i18n';
 import {
   validate,
   accountIdSchema,
@@ -139,7 +140,7 @@ export function registerExtensionHandlers(): void {
 
     if (hiddenExts.length === 0) {
       template.push({
-        label: 'No Hidden Extensions',
+        label: mt('main:extensionMenu.noHidden'),
         enabled: false,
       });
     } else {
@@ -163,7 +164,7 @@ export function registerExtensionHandlers(): void {
 
     template.push({ type: 'separator' });
     template.push({
-      label: 'Manage Extensions...',
+      label: mt('main:extensionMenu.manageExtensions'),
       click: () => {
         openSettingsWindow('extensions', accountId);
       },

@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, RotateCcw } from 'lucide-react';
 import { useTheme } from './hooks/useTheme';
 
 export const AvatarZoomApp: React.FC = () => {
+  const { t } = useTranslation(['dialogs', 'common']);
   useTheme();
 
   const params = new URLSearchParams(window.location.search);
   const imageUrl = params.get('url') || '';
-  const title = params.get('title') || 'Display Picture';
+  const title = params.get('title') || t('dialogs:avatarZoom.defaultTitle');
 
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -68,7 +70,7 @@ export const AvatarZoomApp: React.FC = () => {
                 setPan({ x: 0, y: 0 });
               }}
               className="p-1.5 text-[#8696a0] hover:text-[#e9edef] rounded-lg bg-[#202c33] hover:bg-[#2a3942] border border-[#2c3943] transition-colors"
-              title="Reset Zoom"
+              title={t('dialogs:avatarZoom.resetZoom')}
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -76,7 +78,7 @@ export const AvatarZoomApp: React.FC = () => {
           <button
             onClick={() => window.electronAPI?.closeWindow?.()}
             className="p-1.5 text-[#8696a0] hover:text-[#e9edef] rounded-lg bg-[#202c33] hover:bg-[#2a3942] border border-[#2c3943] transition-colors"
-            title="Close"
+            title={t('common:actions.close')}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -130,7 +132,7 @@ export const AvatarZoomApp: React.FC = () => {
             className="max-h-[calc(100vh-3.5rem)] max-w-[calc(100vw-2rem)] object-contain shadow-2xl pointer-events-auto rounded-lg"
           />
         ) : (
-          <div className="text-xs text-[#8696a0]">No image provided</div>
+          <div className="text-xs text-[#8696a0]">{t('dialogs:avatarZoom.noImage')}</div>
         )}
       </div>
     </div>

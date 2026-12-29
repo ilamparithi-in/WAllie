@@ -1,4 +1,5 @@
 const { ipcRenderer } = require('electron');
+import { getPreloadI18n, onPreloadI18nChange } from './i18n';
 
 interface SvgNode {
   tag: string;
@@ -287,12 +288,13 @@ export function injectUnifiedTitlebar(options: {
     ? options.controls.filter((c) => c === 'pin')
     : options.controls;
 
+  const strings = getPreloadI18n();
   effectiveControls.forEach((control) => {
     if (control === 'pin') {
       pinBtn = document.createElement('button');
       pinBtn.className = 'titlebar-btn';
       pinBtn.id = 'pin-btn';
-      pinBtn.title = 'Pin (Stay on Top)';
+      pinBtn.title = strings.pinStayOnTop;
       pinBtn.appendChild(createPinIcon());
       rightDiv.appendChild(pinBtn);
 
@@ -305,24 +307,32 @@ export function injectUnifiedTitlebar(options: {
       minBtn = document.createElement('button');
       minBtn.className = 'titlebar-btn';
       minBtn.id = 'min-btn';
-      minBtn.title = 'Minimize';
+      minBtn.title = strings.minimize;
       minBtn.appendChild(createMinIcon());
       rightDiv.appendChild(minBtn);
     } else if (control === 'max') {
       maxBtn = document.createElement('button');
       maxBtn.className = 'titlebar-btn';
       maxBtn.id = 'max-btn';
-      maxBtn.title = 'Maximize';
+      maxBtn.title = strings.maximize;
       maxBtn.appendChild(createMaxIcon());
       rightDiv.appendChild(maxBtn);
     } else if (control === 'close') {
       closeBtn = document.createElement('button');
       closeBtn.className = 'titlebar-btn titlebar-btn-close';
       closeBtn.id = 'close-btn';
-      closeBtn.title = 'Close';
+      closeBtn.title = strings.close;
       closeBtn.appendChild(createCloseIcon());
       rightDiv.appendChild(closeBtn);
     }
+  });
+
+  onPreloadI18nChange((nextStrings) => {
+    if (pinBtn) pinBtn.title = nextStrings.pinStayOnTop;
+    if (minBtn) minBtn.title = nextStrings.minimize;
+    if (maxBtn) maxBtn.title = nextStrings.maximize;
+    if (closeBtn) closeBtn.title = nextStrings.close;
+    container.dir = nextStrings.dir;
   });
 
   container.appendChild(leftDiv);

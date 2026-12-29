@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Settings as SettingsIcon, Shield, ExternalLink, Plus, Trash2, Search, ChevronLeft, ChevronRight, X, Bell, History, Sliders, Pin, Puzzle, RefreshCw, Code } from 'lucide-react';
-import type { GlobalSettings, AccountInfo } from '../../../preload';
+import { useTranslation } from 'react-i18next';
+import { Settings as SettingsIcon, Shield, ExternalLink, Plus, Trash2, Search, ChevronLeft, ChevronRight, X, Bell, History, Sliders, Pin, Puzzle, RefreshCw, Code, Globe, RotateCw } from 'lucide-react';
+import type { GlobalSettings, AccountInfo, LocaleInfo } from '../../../preload';
 import { SettingsToggle } from './common';
 
 interface GeneralSettingsPageProps {
@@ -13,20 +14,20 @@ interface GeneralSettingsPageProps {
 const DOMAINS_PER_PAGE = 5;
 const PRESET_SCALES = [80, 90, 100, 110, 125, 150, 200];
 const PRESET_DISMISSAL_TIMES = [
-  { value: -1, label: 'System Default' },
-  { value: 5, label: '5 seconds' },
-  { value: 10, label: '10 seconds (Default)' },
-  { value: 20, label: '20 seconds' },
-  { value: 0, label: 'Never auto-dismiss (Persistent)' },
+  { value: -1, labelKey: 'settings:general.notifications.dismissal.systemDefault' },
+  { value: 5, labelKey: 'settings:general.notifications.dismissal.sec5' },
+  { value: 10, labelKey: 'settings:general.notifications.dismissal.sec10' },
+  { value: 20, labelKey: 'settings:general.notifications.dismissal.sec20' },
+  { value: 0, labelKey: 'settings:general.notifications.dismissal.never' },
 ];
 
 const PRESET_RETENTION_DAYS = [
-  { value: 7, label: '7 days' },
-  { value: 30, label: '30 days (Default)' },
-  { value: 90, label: '90 days (3 months)' },
-  { value: 180, label: '180 days (6 months)' },
-  { value: 365, label: '365 days (1 year)' },
-  { value: 0, label: 'Keep forever (Unlimited)' },
+  { value: 7, labelKey: 'settings:general.history.retention.d7' },
+  { value: 30, labelKey: 'settings:general.history.retention.d30' },
+  { value: 90, labelKey: 'settings:general.history.retention.d90' },
+  { value: 180, labelKey: 'settings:general.history.retention.d180' },
+  { value: 365, labelKey: 'settings:general.history.retention.d365' },
+  { value: 0, labelKey: 'settings:general.history.retention.forever' },
 ];
 
 export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
@@ -35,9 +36,19 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
   accounts = [],
   onNavigateToExtensions,
 }) => {
+  const { t } = useTranslation(['settings', 'common']);
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [localeInfo, setLocaleInfo] = useState<LocaleInfo | null>(null);
+
+  useEffect(() => {
+    window.electronAPI?.getLocaleInfo?.().then(setLocaleInfo).catch(() => {});
+    const unsub = window.electronAPI?.onLanguageChanged?.((info) => {
+      setLocaleInfo(info);
+    });
+    return () => unsub?.();
+  }, []);
 
   const currentScale = globalSettings?.appScale ?? 100;
   const isCustomScale = !PRESET_SCALES.includes(currentScale);
@@ -174,59 +185,100 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
       <div>
         <h3 className="text-sm font-semibold text-[#e9edef] border-b border-[#222d34] pb-2 flex items-center gap-1.5">
           <SettingsIcon className="w-4 h-4 text-[#00a884]" />
-          <span>General Settings</span>
+          <span>{t('settings:general.title')}</span>
         </h3>
         <p className="text-[11px] text-[#8696a0] mt-2 mb-4 leading-relaxed">
-          Configure global behavior, system tray preferences, and hardware acceleration.
+          {t('settings:general.description')}
         </p>
         <div className="mt-2 space-y-2">
+          {/* Language Selector */}
+          <div className="p-2 rounded hover:bg-[#182229] transition-colors space-y-2">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex-1 min-w-0">
+                <div className="font-medium text-[#e9edef] text-[11px] flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5 text-[#00a884]" />
+                  <span>{t('settings:general.language.label')}</span>
+                </div>
+                <div className="text-[10px] text-[#8696a0]">
+                  {t('settings:general.language.description')}
+                </div>
+              </div>
+              <select
+                value={globalSettings?.language || 'system'}
+                onChange={(e) => handleToggleGlobalSetting('language', e.target.value)}
+                aria-label={t('settings:general.language.label')}
+                className="bg-[#202c33] text-[#e9edef] text-xs px-2 py-1 rounded border border-[#2c3943] focus:border-[#00a884] focus:outline-none cursor-pointer"
+              >
+                <option value="system">{t('settings:general.language.systemDefault')}</option>
+                {(localeInfo?.availableLanguages || [{ code: 'en', nativeName: 'English', dir: 'ltr' }]).map((lang) => (
+                  <option key={lang.code} value={lang.code}>
+                    {lang.nativeName}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {localeInfo?.needsRestartForExtensions && (
+              <div className="flex items-center justify-between gap-2 p-2 rounded bg-[#00a884]/10 border border-[#00a884]/30 text-[10px] text-[#e9edef]">
+                <span className="leading-relaxed">{t('settings:general.language.restartHint')}</span>
+                <button
+                  type="button"
+                  onClick={() => window.electronAPI?.relaunchApp?.()}
+                  className="px-2.5 py-1 bg-[#00a884] hover:bg-[#00c298] text-[#111b21] font-semibold rounded transition-colors flex items-center gap-1 shrink-0 cursor-pointer"
+                >
+                  <RotateCw className="w-3 h-3" />
+                  <span>{t('settings:general.language.restartNow')}</span>
+                </button>
+              </div>
+            )}
+          </div>
+
           <div className="flex items-center justify-between gap-4 p-2 rounded hover:bg-[#182229] transition-colors">
-            <div className="flex-1 min-w-0 pr-2">
-              <div className="font-medium text-[#e9edef] text-[11px]">Close to System Tray</div>
+            <div className="flex-1 min-w-0 pe-2">
+              <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:general.closeToTray.label')}</div>
               <div className="text-[10px] text-[#8696a0]">
-                Keep app running in background tray icon mode on close
+                {t('settings:general.closeToTray.description')}
               </div>
             </div>
             <SettingsToggle
               checked={globalSettings?.closeToTray ?? true}
               onChange={(checked) => handleToggleGlobalSetting('closeToTray', checked)}
-              ariaLabel="Close to System Tray"
+              ariaLabel={t('settings:general.closeToTray.label')}
             />
           </div>
 
           <div className="flex items-center justify-between gap-4 p-2 rounded hover:bg-[#182229] transition-colors">
-            <div className="flex-1 min-w-0 pr-2">
-              <div className="font-medium text-[#e9edef] text-[11px]">Start Minimized</div>
+            <div className="flex-1 min-w-0 pe-2">
+              <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:general.startMinimized.label')}</div>
               <div className="text-[10px] text-[#8696a0]">
-                Start application minimized to the system tray on launch
+                {t('settings:general.startMinimized.description')}
               </div>
             </div>
             <SettingsToggle
               checked={globalSettings?.startMinimized ?? false}
               onChange={(checked) => handleToggleGlobalSetting('startMinimized', checked)}
-              ariaLabel="Start Minimized"
+              ariaLabel={t('settings:general.startMinimized.label')}
             />
           </div>
 
           <div className="flex items-center justify-between gap-4 p-2 rounded hover:bg-[#182229] transition-colors">
-            <div className="flex-1 min-w-0 pr-2">
-              <div className="font-medium text-[#e9edef] text-[11px]">Hardware Acceleration</div>
+            <div className="flex-1 min-w-0 pe-2">
+              <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:general.hardwareAcceleration.label')}</div>
               <div className="text-[10px] text-[#8696a0]">
-                Use GPU acceleration (requires restart to apply)
+                {t('settings:general.hardwareAcceleration.description')}
               </div>
             </div>
             <SettingsToggle
               checked={globalSettings?.hardwareAcceleration ?? true}
               onChange={(checked) => handleToggleGlobalSetting('hardwareAcceleration', checked)}
-              ariaLabel="Hardware Acceleration"
+              ariaLabel={t('settings:general.hardwareAcceleration.label')}
             />
           </div>
 
           <div className="flex items-center justify-between gap-4 p-2 rounded hover:bg-[#182229] transition-colors">
             <div className="flex-1 min-w-0">
-              <div className="font-medium text-[#e9edef] text-[11px]">Application Theme</div>
+              <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:general.theme.label')}</div>
               <div className="text-[10px] text-[#8696a0]">
-                Choose between system auto-detection, light mode, or dark mode
+                {t('settings:general.theme.description')}
               </div>
             </div>
             <select
@@ -234,18 +286,18 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
               onChange={(e) => handleToggleGlobalSetting('themeMode', e.target.value)}
               className="bg-[#202c33] text-[#e9edef] text-xs px-2 py-1 rounded border border-[#2c3943] focus:border-[#00a884] focus:outline-none cursor-pointer"
             >
-              <option value="system">Follow System (Auto)</option>
-              <option value="light">Light Mode</option>
-              <option value="dark">Dark Mode</option>
+              <option value="system">{t('settings:general.theme.system')}</option>
+              <option value="light">{t('settings:general.theme.light')}</option>
+              <option value="dark">{t('settings:general.theme.dark')}</option>
             </select>
           </div>
 
           <div className="p-2 rounded hover:bg-[#182229] transition-colors space-y-2">
             <div className="flex items-center justify-between gap-4">
               <div className="flex-1 min-w-0">
-                <div className="font-medium text-[#e9edef] text-[11px]">App Scale (UI Zoom)</div>
+                <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:general.appScale.label')}</div>
                 <div className="text-[10px] text-[#8696a0]">
-                  Scale WAllie UI and default zoom level for WhatsApp viewports
+                  {t('settings:general.appScale.description')}
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -256,12 +308,12 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                 >
                   <option value="80">80%</option>
                   <option value="90">90%</option>
-                  <option value="100">100% (Default)</option>
+                  <option value="100">{t('settings:general.appScale.defaultOption')}</option>
                   <option value="110">110%</option>
                   <option value="125">125%</option>
                   <option value="150">150%</option>
                   <option value="200">200%</option>
-                  <option value="custom">Custom...</option>
+                  <option value="custom">{t('settings:general.appScale.customOption')}</option>
                 </select>
 
                 {currentScale !== 100 && (
@@ -270,10 +322,10 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                     onClick={() => {
                       window.electronAPI?.resetAppScale();
                     }}
-                    title="Reset App Scale to 100%"
+                    title={t('settings:general.appScale.resetTitle')}
                     className="px-2 py-1 bg-[#202c33] text-[#ea4335] border border-[#ea4335]/40 hover:bg-[#ea4335] hover:text-white transition-colors rounded text-[10px] font-semibold cursor-pointer shrink-0"
                   >
-                    Reset (100%)
+                    {t('settings:general.appScale.resetBtn')}
                   </button>
                 )}
               </div>
@@ -281,7 +333,7 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
 
             {selectValue === 'custom' && (
               <div className="flex items-center justify-end gap-2 pt-1">
-                <span className="text-[10px] text-[#8696a0]">Custom Percentage (%):</span>
+                <span className="text-[10px] text-[#8696a0]">{t('settings:general.appScale.customLabel')}</span>
                 <input
                   type="number"
                   min={50}
@@ -298,36 +350,36 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                   onClick={handleApplyCustomScale}
                   className="px-3 py-1 bg-[#00a884] hover:bg-[#00c298] text-[#111b21] font-bold rounded text-xs transition-colors cursor-pointer"
                 >
-                  Apply
+                  {t('common:actions.apply')}
                 </button>
               </div>
             )}
           </div>
 
           <div className="flex items-center justify-between gap-4 p-2 rounded hover:bg-[#182229] transition-colors">
-            <div className="flex-1 min-w-0 pr-2">
-              <div className="font-medium text-[#e9edef] text-[11px]">Ctrl + Scroll to Zoom Scale</div>
+            <div className="flex-1 min-w-0 pe-2">
+              <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:general.ctrlScrollZoom.label')}</div>
               <div className="text-[10px] text-[#8696a0]">
-                Use Ctrl + Mouse Wheel to change the app and view zoom scale (touchpad pinch-to-zoom is preserved)
+                {t('settings:general.ctrlScrollZoom.description')}
               </div>
             </div>
             <SettingsToggle
               checked={globalSettings?.ctrlScrollZoomEnabled ?? true}
               onChange={(checked) => handleToggleGlobalSetting('ctrlScrollZoomEnabled', checked)}
-              ariaLabel="Ctrl + Scroll to Zoom Scale"
+              ariaLabel={t('settings:general.ctrlScrollZoom.label')}
             />
           </div>
 
           <div className="flex items-center justify-between gap-4 p-2 rounded hover:bg-[#182229] transition-colors">
-            <div className="flex-1 min-w-0 pr-2">
+            <div className="flex-1 min-w-0 pe-2">
               <div className="font-medium text-[#e9edef] text-[11px] flex items-center gap-2">
-                <span>Responsive Layout (Portrait Mode)</span>
+                <span>{t('settings:general.responsiveLayout.label')}</span>
                 <span className="text-[9px] bg-[#53bdeb]/15 text-[#53bdeb] border border-[#53bdeb]/20 px-1.5 py-0.5 rounded font-semibold select-none whitespace-nowrap">
-                  Extension
+                  {t('settings:general.responsiveLayout.badge')}
                 </span>
               </div>
               <div className="text-[10px] text-[#8696a0]">
-                Adaptive single-pane layout for narrow or portrait windows and chat header back navigation
+                {t('settings:general.responsiveLayout.description')}
               </div>
             </div>
             <button
@@ -342,10 +394,10 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                 });
               }}
               className="px-2.5 py-1 bg-[#202c33] hover:bg-[#2a3942] active:scale-[0.98] text-[#e9edef] hover:text-[#00a884] rounded text-xs font-medium border border-[#2c3943] transition-all flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00a884]/60"
-              title="Configure Responsive Layout options in extension popup"
+              title={t('settings:general.responsiveLayout.configureTitle')}
             >
               <Sliders className="w-3.5 h-3.5 text-[#00a884]" />
-              <span>Configure...</span>
+              <span>{t('settings:general.responsiveLayout.configureBtn')}</span>
             </button>
           </div>
         </div>
@@ -354,83 +406,73 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
         <div className="mt-6 pt-4 border-t border-[#222d34]">
           <h4 className="text-xs font-semibold text-[#e9edef] mb-1 flex items-center gap-1.5">
             <Bell className="w-3.5 h-3.5 text-[#00a884]" />
-            <span>Desktop Notifications</span>
+            <span>{t('settings:general.notifications.sectionTitle')}</span>
           </h4>
           <p className="text-[10px] text-[#8696a0] mb-3 leading-relaxed">
-            Configure desktop alert behavior, inline replies, and dismissal duration.
+            {t('settings:general.notifications.sectionDesc')}
           </p>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-4 p-2 rounded hover:bg-[#182229] transition-colors">
-              <div className="flex-1 min-w-0 pr-2">
-                <div className="font-medium text-[#e9edef] text-[11px]">Inline Reply Notifications (KDE / Freedesktop)</div>
+              <div className="flex-1 min-w-0 pe-2">
+                <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:general.notifications.inlineReply.label')}</div>
                 <div className="text-[10px] text-[#8696a0]">
-                  Allow replying directly from notification popups when supported by your desktop environment
+                  {t('settings:general.notifications.inlineReply.description')}
                 </div>
               </div>
               <SettingsToggle
                 checked={globalSettings?.inlineReplyEnabled ?? true}
                 onChange={(checked) => handleToggleGlobalSetting('inlineReplyEnabled', checked)}
-                ariaLabel="Inline Reply Notifications"
+                ariaLabel={t('settings:general.notifications.inlineReply.ariaLabel')}
               />
             </div>
 
             {/* Multi-Account Notification Coalescing */}
             <div className="p-2 rounded hover:bg-[#182229] transition-colors space-y-3">
               <div className="flex items-center justify-between gap-4">
-                <div className="flex-1 min-w-0 pr-2">
+                <div className="flex-1 min-w-0 pe-2">
                   <div className="font-medium text-[#e9edef] text-[11px]">
-                    Merge identical notifications from multiple accounts
+                    {t('settings:general.notifications.coalesce.label')}
                   </div>
                   <div className="text-[10px] text-[#8696a0]">
-                    Combine duplicate notifications received across multiple accounts for the same chat and message into a single alert with all account badges
+                    {t('settings:general.notifications.coalesce.description')}
                   </div>
                 </div>
                 <SettingsToggle
                   checked={globalSettings?.coalesceMultiAccountNotifications ?? true}
                   onChange={(checked) => handleToggleGlobalSetting('coalesceMultiAccountNotifications', checked)}
-                  ariaLabel="Merge identical notifications from multiple accounts"
+                  ariaLabel={t('settings:general.notifications.coalesce.label')}
                 />
               </div>
 
               {(globalSettings?.coalesceMultiAccountNotifications ?? true) && (
-                <div className="pl-3 border-l-2 border-[#00a884]/40 space-y-3 pt-1">
+                <div className="ps-3 border-s-2 border-[#00a884]/40 space-y-3 pt-1">
                   <div className="space-y-1">
                     <label className="block text-[11px] font-medium text-[#e9edef]">
-                      "Open Chat" behavior
+                      {t('settings:general.notifications.coalesce.openChatLabel')}
                     </label>
                     <select
                       value={globalSettings?.multiAccountOpenChatBehavior || 'all'}
                       onChange={(e) => handleToggleGlobalSetting('multiAccountOpenChatBehavior', e.target.value)}
                       className="w-full bg-[#202c33] text-[#e9edef] text-xs px-2.5 py-1.5 rounded border border-[#2c3943] focus:border-[#00a884] focus:outline-none cursor-pointer"
                     >
-                      <option value="all">
-                        Open in all accounts (default)
-                      </option>
-                      <option value="focused">
-                        Open in only focused/first-in-list account
-                      </option>
-                      <option value="disabled">
-                        Disable Button
-                      </option>
+                      <option value="all">{t('settings:general.notifications.coalesce.openChatAll')}</option>
+                      <option value="focused">{t('settings:general.notifications.coalesce.openChatFocused')}</option>
+                      <option value="disabled">{t('settings:general.notifications.coalesce.openChatDisabled')}</option>
                     </select>
                   </div>
 
                   <div className="space-y-1">
                     <label className="block text-[11px] font-medium text-[#e9edef]">
-                      In-line reply behavior
+                      {t('settings:general.notifications.coalesce.inlineReplyLabel')}
                     </label>
                     <select
                       value={globalSettings?.multiAccountInlineReplyBehavior || 'disabled'}
                       onChange={(e) => handleToggleGlobalSetting('multiAccountInlineReplyBehavior', e.target.value)}
                       className="w-full bg-[#202c33] text-[#e9edef] text-xs px-2.5 py-1.5 rounded border border-[#2c3943] focus:border-[#00a884] focus:outline-none cursor-pointer"
                     >
-                      <option value="disabled">
-                        Disable reply box (default)
-                      </option>
-                      <option value="focused">
-                        Reply from focused/first-in-list account
-                      </option>
+                      <option value="disabled">{t('settings:general.notifications.coalesce.inlineReplyDisabled')}</option>
+                      <option value="focused">{t('settings:general.notifications.coalesce.inlineReplyFocused')}</option>
                     </select>
                   </div>
                 </div>
@@ -439,9 +481,9 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
 
             <div className="p-2 rounded hover:bg-[#182229] transition-colors space-y-2">
               <div>
-                <div className="font-medium text-[#e9edef] text-[11px]">Notification Dismissal Time</div>
+                <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:general.notifications.dismissal.label')}</div>
                 <div className="text-[10px] text-[#8696a0] mt-0.5">
-                  Duration desktop alerts remain on screen before closing automatically
+                  {t('settings:general.notifications.dismissal.description')}
                 </div>
               </div>
 
@@ -453,10 +495,10 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                 >
                   {PRESET_DISMISSAL_TIMES.map((preset) => (
                     <option key={preset.value} value={preset.value.toString()}>
-                      {preset.label}
+                      {t(preset.labelKey)}
                     </option>
                   ))}
-                  <option value="custom">Custom...</option>
+                  <option value="custom">{t('settings:general.notifications.dismissal.custom')}</option>
                 </select>
 
                 {(dismissalSelectValue === 'custom' || currentDismissalTime !== 10) && (
@@ -467,17 +509,17 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                       setDismissalSelectValue('10');
                       setCustomDismissalInput('10');
                     }}
-                    title="Reset notification dismissal timeout to 10 seconds"
+                    title={t('settings:general.notifications.dismissal.resetTitle')}
                     className="px-2.5 py-1.5 bg-[#202c33] text-[#ea4335] border border-[#ea4335]/40 hover:bg-[#ea4335] hover:text-white transition-colors rounded text-[10px] font-semibold cursor-pointer shrink-0"
                   >
-                    Reset (10s)
+                    {t('settings:general.notifications.dismissal.resetBtn')}
                   </button>
                 )}
               </div>
 
               {dismissalSelectValue === 'custom' && (
                 <div className="flex items-center gap-2 pt-1">
-                  <span className="text-[10px] text-[#8696a0] shrink-0">Custom Duration (seconds, 0 for never):</span>
+                  <span className="text-[10px] text-[#8696a0] shrink-0">{t('settings:general.notifications.dismissal.customLabel')}</span>
                   <input
                     type="number"
                     min={0}
@@ -494,7 +536,7 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                     onClick={handleApplyCustomDismissal}
                     className="px-3 py-1 bg-[#00a884] hover:bg-[#00c298] text-[#111b21] font-bold rounded text-xs transition-colors cursor-pointer"
                   >
-                    Apply
+                    {t('common:actions.apply')}
                   </button>
                 </div>
               )}
@@ -506,18 +548,18 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
         <div className="mt-6 pt-4 border-t border-[#222d34]">
           <h4 className="text-xs font-semibold text-[#e9edef] mb-1 flex items-center gap-1.5">
             <History className="w-3.5 h-3.5 text-[#00a884]" />
-            <span>Notification History</span>
+            <span>{t('settings:general.history.sectionTitle')}</span>
           </h4>
           <p className="text-[10px] text-[#8696a0] mb-3 leading-relaxed">
-            Record desktop notifications, message edits, and deletions locally with automated retention.
+            {t('settings:general.history.sectionDesc')}
           </p>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-4 p-2 rounded hover:bg-[#182229] transition-colors">
-              <div className="flex-1 min-w-0 pr-2">
-                <div className="font-medium text-[#e9edef] text-[11px]">Enable Notification Logging</div>
+              <div className="flex-1 min-w-0 pe-2">
+                <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:general.history.enableLogging.label')}</div>
                 <div className="text-[10px] text-[#8696a0]">
-                  Log desktop notifications, message edits, and deletions to history (stored unencrypted, disabled by default)
+                  {t('settings:general.history.enableLogging.description')}
                 </div>
               </div>
               <SettingsToggle
@@ -525,17 +567,17 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                 onChange={async (checked) => {
                   await handleToggleGlobalSetting('notificationLoggingEnabled', checked);
                 }}
-                ariaLabel="Enable Notification Logging"
+                ariaLabel={t('settings:general.history.enableLogging.label')}
               />
             </div>
 
             {/* Display the retention setting ONLY when notification logging is enabled */}
             {globalSettings?.notificationLoggingEnabled && (
-              <div className="p-2 rounded hover:bg-[#182229] transition-colors space-y-2 pl-3 border-l-2 border-[#00a884]/40 mt-1">
+              <div className="p-2 rounded hover:bg-[#182229] transition-colors space-y-2 ps-3 border-s-2 border-[#00a884]/40 mt-1">
                 <div>
-                  <div className="font-medium text-[#e9edef] text-[11px]">Notification History Retention</div>
+                  <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:general.history.retention.label')}</div>
                   <div className="text-[10px] text-[#8696a0] mt-0.5">
-                    Automatically prunes notification history older than the selected retention period
+                    {t('settings:general.history.retention.description')}
                   </div>
                 </div>
 
@@ -547,10 +589,10 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                   >
                     {PRESET_RETENTION_DAYS.map((preset) => (
                       <option key={preset.value} value={preset.value.toString()}>
-                        {preset.label}
+                        {t(preset.labelKey)}
                       </option>
                     ))}
-                    <option value="custom">Custom...</option>
+                    <option value="custom">{t('settings:general.history.retention.custom')}</option>
                   </select>
 
                   {(retentionSelectValue === 'custom' || currentRetentionDays !== 30) && (
@@ -561,17 +603,17 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                         setRetentionSelectValue('30');
                         setCustomRetentionInput('30');
                       }}
-                      title="Reset notification retention to 30 days"
+                      title={t('settings:general.history.retention.resetTitle')}
                       className="px-2.5 py-1.5 bg-[#202c33] text-[#ea4335] border border-[#ea4335]/40 hover:bg-[#ea4335] hover:text-white transition-colors rounded text-[10px] font-semibold cursor-pointer shrink-0"
                     >
-                      Reset (30d)
+                      {t('settings:general.history.retention.resetBtn')}
                     </button>
                   )}
                 </div>
 
                 {retentionSelectValue === 'custom' && (
                   <div className="flex items-center gap-2 pt-1">
-                    <span className="text-[10px] text-[#8696a0] shrink-0">Custom Retention (days, 0 for forever):</span>
+                    <span className="text-[10px] text-[#8696a0] shrink-0">{t('settings:general.history.retention.customLabel')}</span>
                     <input
                       type="number"
                       min={0}
@@ -588,7 +630,7 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                       onClick={handleApplyCustomRetention}
                       className="px-3 py-1 bg-[#00a884] hover:bg-[#00c298] text-[#111b21] font-bold rounded text-xs transition-colors cursor-pointer"
                     >
-                      Apply
+                      {t('common:actions.apply')}
                     </button>
                   </div>
                 )}
@@ -601,40 +643,40 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
         <div className="mt-6 pt-4 border-t border-[#222d34]">
           <h4 className="text-xs font-semibold text-[#e9edef] mb-1 flex items-center gap-1.5">
             <Shield className="w-3.5 h-3.5 text-[#00a884]" />
-            <span>External Links & Security</span>
+            <span>{t('settings:general.externalLinks.sectionTitle')}</span>
           </h4>
           <p className="text-[10px] text-[#8696a0] mb-3 leading-relaxed">
-            Configure safety prompts and trusted domains for opening external links.
+            {t('settings:general.externalLinks.sectionDesc')}
           </p>
 
           <div className="flex items-center justify-between gap-4 p-2 rounded hover:bg-[#182229] transition-colors">
-            <div className="flex-1 min-w-0 pr-2">
-              <div className="font-medium text-[#e9edef] text-[11px]">Warn Before Opening External Links</div>
+            <div className="flex-1 min-w-0 pe-2">
+              <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:general.externalLinks.warnLabel')}</div>
               <div className="text-[10px] text-[#8696a0] leading-normal">
-                Show system prompt before visiting untrusted links. When disabled, links open with a toast notification.
+                {t('settings:general.externalLinks.warnDesc')}
               </div>
             </div>
             <SettingsToggle
               checked={globalSettings?.externalLinkWarningEnabled ?? true}
               onChange={(checked) => handleToggleGlobalSetting('externalLinkWarningEnabled', checked)}
-              ariaLabel="Warn Before Opening External Links"
+              ariaLabel={t('settings:general.externalLinks.warnLabel')}
             />
           </div>
 
           {accounts.length > 0 && (
             <div className="flex items-center justify-between gap-4 p-2 rounded hover:bg-[#182229] transition-colors mt-2">
               <div className="flex-1 min-w-0">
-                <div className="font-medium text-[#e9edef] text-[11px]">Default Account for WhatsApp Links</div>
+                <div className="font-medium text-[#e9edef] text-[11px]">{t('settings:general.externalLinks.defaultAccountLabel')}</div>
                 <div className="text-[10px] text-[#8696a0] leading-normal">
-                  Select which account automatically opens when clicking external whatsapp:// links
+                  {t('settings:general.externalLinks.defaultAccountDesc')}
                 </div>
               </div>
               <select
                 value={globalSettings?.defaultProtocolAccountId || 'ask'}
                 onChange={(e) => handleToggleGlobalSetting('defaultProtocolAccountId', e.target.value)}
-                className="bg-[#202c33] text-[#e9edef] px-2.5 py-1.5 rounded border border-[#222d34] text-[11px] outline-none focus:border-[#00a884] cursor-pointer ml-2"
+                className="bg-[#202c33] text-[#e9edef] px-2.5 py-1.5 rounded border border-[#222d34] text-[11px] outline-none focus:border-[#00a884] cursor-pointer ms-2"
               >
-                <option value="ask">Ask Everytime</option>
+                <option value="ask">{t('settings:general.externalLinks.askEverytime')}</option>
                 {accounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
                     {acc.emoji ? `${acc.emoji} ` : ''}{acc.name}
@@ -648,20 +690,20 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
             <div className="flex items-center justify-between">
               <div className="font-medium text-[#e9edef] text-[11px] flex items-center gap-1.5">
                 <ExternalLink className="w-3.5 h-3.5 text-[#00a884]" />
-                <span>Trusted Domains</span>
+                <span>{t('settings:general.externalLinks.trustedTitle')}</span>
               </div>
               <span className="text-[10px] text-[#8696a0] bg-[#182229] px-2 py-0.5 rounded border border-[#222d34]">
-                {trustedDomains.length} {trustedDomains.length === 1 ? 'domain' : 'domains'}
+                {t('settings:general.externalLinks.domainCount', { count: trustedDomains.length })}
               </span>
             </div>
 
             {/* Merged Search & Add Input Row */}
             <div className="flex items-center gap-2">
               <div className="relative flex-1 min-w-0">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#8696a0]" />
+                <Search className="w-3.5 h-3.5 absolute start-3 top-2.5 text-[#8696a0]" />
                 <input
                   type="text"
-                  placeholder="Search or add domain e.g. youtube.com..."
+                  placeholder={t('settings:general.externalLinks.searchPlaceholder')}
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value);
@@ -677,7 +719,7 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                       e.currentTarget.blur();
                     }
                   }}
-                  className="w-full bg-[#202c33] text-[#e9edef] text-xs pl-8 pr-7 py-2 rounded-lg border border-[#2c3943] focus:border-[#00a884] focus:outline-none placeholder-[#8696a0]"
+                  className="w-full bg-[#202c33] text-[#e9edef] text-xs ps-8 pe-7 py-2 rounded-lg border border-[#2c3943] focus:border-[#00a884] focus:outline-none placeholder-[#8696a0]"
                 />
                 {query && (
                   <button
@@ -687,7 +729,7 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                       setDebouncedQuery('');
                       setCurrentPage(1);
                     }}
-                    className="absolute right-2 top-2 text-[#8696a0] hover:text-[#e9edef] p-0.5 rounded-md hover:bg-[#2c3943]"
+                    className="absolute end-2 top-2 text-[#8696a0] hover:text-[#e9edef] p-0.5 rounded-md hover:bg-[#2c3943]"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -700,7 +742,7 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                 className="px-3.5 py-2 bg-[#00a884] hover:bg-[#00c298] disabled:opacity-30 disabled:hover:bg-[#00a884] text-[#111b21] font-semibold text-xs rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <Plus className="w-4 h-4" />
-                <span>Add</span>
+                <span>{t('settings:general.externalLinks.addBtn')}</span>
               </button>
             </div>
 
@@ -711,11 +753,11 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                   key={domain}
                   className="flex items-center justify-between px-3 py-2 bg-[#1f2c34] rounded-lg border border-[#2c3943]/60 text-xs text-[#e9edef] hover:border-[#00a884]/40 transition-colors"
                 >
-                  <span className="font-mono text-[11px] text-[#00a884] truncate flex-1 min-w-0 pr-2">{domain}</span>
+                  <span dir="ltr" className="font-mono text-[11px] text-[#00a884] truncate flex-1 min-w-0 pe-2 text-start">{domain}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveDomain(domain)}
-                    title={`Remove ${domain} from trusted list`}
+                    title={t('settings:general.externalLinks.removeTitle', { domain })}
                     className="text-[#8696a0] hover:text-[#ea4335] transition-colors p-1.5 rounded-md hover:bg-[#202c33] shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -725,7 +767,9 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
 
               {filteredDomains.length === 0 && (
                 <p className="text-[11px] text-[#8696a0] italic text-center py-6">
-                  {query ? `No domains match "${query}"` : 'No trusted domains configured.'}
+                  {query
+                    ? t('settings:general.externalLinks.noMatches', { query })
+                    : t('settings:general.externalLinks.noDomains')}
                 </p>
               )}
             </div>
@@ -734,8 +778,11 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
             {filteredDomains.length > DOMAINS_PER_PAGE && (
               <div className="flex items-center justify-between pt-2 border-t border-[#222d34] text-[10px] text-[#8696a0]">
                 <span>
-                  Showing {((Math.min(currentPage, totalPages) - 1) * DOMAINS_PER_PAGE) + 1}-
-                  {Math.min(currentPage * DOMAINS_PER_PAGE, filteredDomains.length)} of {filteredDomains.length}
+                  {t('settings:general.externalLinks.showingRange', {
+                    from: (Math.min(currentPage, totalPages) - 1) * DOMAINS_PER_PAGE + 1,
+                    to: Math.min(currentPage * DOMAINS_PER_PAGE, filteredDomains.length),
+                    total: filteredDomains.length,
+                  })}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <button
@@ -744,7 +791,7 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     className="p-1 rounded bg-[#202c33] hover:bg-[#2c3943] disabled:opacity-30 disabled:hover:bg-[#202c33] text-[#e9edef] transition-colors"
                   >
-                    <ChevronLeft className="w-3.5 h-3.5" />
+                    <ChevronLeft className="w-3.5 h-3.5 rtl:rotate-180" />
                   </button>
                   <span className="px-1.5 font-medium text-[#e9edef]">
                     {Math.min(currentPage, totalPages)} / {totalPages}
@@ -755,7 +802,7 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                     className="p-1 rounded bg-[#202c33] hover:bg-[#2c3943] disabled:opacity-30 disabled:hover:bg-[#202c33] text-[#e9edef] transition-colors"
                   >
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
                   </button>
                 </div>
               </div>
@@ -764,81 +811,81 @@ export const GeneralSettingsPage: React.FC<GeneralSettingsPageProps> = ({
         </div>
 
         <div className="mt-6 pt-4 border-t border-[#222d34]">
-          <h4 className="text-xs font-semibold text-[#e9edef] mb-1">Customize Toolbar</h4>
+          <h4 className="text-xs font-semibold text-[#e9edef] mb-1">{t('settings:general.toolbar.sectionTitle')}</h4>
           <p className="text-[10px] text-[#8696a0] mb-3 leading-relaxed">
-            Show or hide action buttons in the top toolbar (settings button is always shown).
+            {t('settings:general.toolbar.sectionDesc')}
           </p>
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-4 p-2 rounded hover:bg-[#182229] transition-colors">
-              <div className="flex-1 min-w-0 pr-2">
+              <div className="flex-1 min-w-0 pe-2">
                 <div className="font-medium text-[#e9edef] text-[11px] flex items-center gap-1.5">
                   <RefreshCw className="w-3.5 h-3.5 text-[#00a884]" />
-                  <span>Refresh Button</span>
+                  <span>{t('settings:general.toolbar.refreshLabel')}</span>
                 </div>
                 <div className="text-[10px] text-[#8696a0]">
-                  Show refresh icon to reload the active WhatsApp Web view
+                  {t('settings:general.toolbar.refreshDesc')}
                 </div>
               </div>
               <SettingsToggle
                 checked={globalSettings?.showRefreshButton ?? true}
                 onChange={(checked) => handleToggleGlobalSetting('showRefreshButton', checked)}
-                ariaLabel="Refresh Button"
+                ariaLabel={t('settings:general.toolbar.refreshLabel')}
               />
             </div>
 
             <div className="flex items-center justify-between gap-4 p-2 rounded hover:bg-[#182229] transition-colors">
-              <div className="flex-1 min-w-0 pr-2">
+              <div className="flex-1 min-w-0 pe-2">
                 <div className="font-medium text-[#e9edef] text-[11px] flex items-center gap-1.5">
                   <Code className="w-3.5 h-3.5 text-[#00a884]" />
-                  <span>Developer Tools Button</span>
+                  <span>{t('settings:general.toolbar.devToolsLabel')}</span>
                 </div>
                 <div className="text-[10px] text-[#8696a0]">
-                  Show code icon in the titlebar to toggle developer tools
+                  {t('settings:general.toolbar.devToolsDesc')}
                 </div>
               </div>
               <SettingsToggle
                 checked={globalSettings?.showDevToolsToggle ?? false}
                 onChange={(checked) => handleToggleGlobalSetting('showDevToolsToggle', checked)}
-                ariaLabel="Developer Tools Button"
+                ariaLabel={t('settings:general.toolbar.devToolsLabel')}
               />
             </div>
 
             <div className="flex items-center justify-between gap-4 p-2 rounded hover:bg-[#182229] transition-colors">
-              <div className="flex-1 min-w-0 pr-2">
+              <div className="flex-1 min-w-0 pe-2">
                 <div className="font-medium text-[#e9edef] text-[11px] flex items-center gap-1.5">
                   <Bell className="w-3.5 h-3.5 text-[#00a884]" />
-                  <span>Notification History Button</span>
+                  <span>{t('settings:general.toolbar.historyLabel')}</span>
                 </div>
                 <div className="text-[10px] text-[#8696a0]">
-                  Show bell icon in the titlebar to open notification history
+                  {t('settings:general.toolbar.historyDesc')}
                 </div>
               </div>
               <SettingsToggle
                 checked={globalSettings?.showNotificationHistoryButton ?? true}
                 onChange={(checked) => handleToggleGlobalSetting('showNotificationHistoryButton', checked)}
-                ariaLabel="Notification History Button"
+                ariaLabel={t('settings:general.toolbar.historyLabel')}
               />
             </div>
 
             <div className="flex items-center justify-between gap-4 p-2 rounded hover:bg-[#182229] transition-colors">
-              <div className="flex-1 min-w-0 pr-2">
+              <div className="flex-1 min-w-0 pe-2">
                 <div className="font-medium text-[#e9edef] text-[11px] flex items-center gap-1.5">
                   <Pin className="w-3.5 h-3.5 text-[#00a884]" />
-                  <span>Pinned Extension Shortcuts</span>
+                  <span>{t('settings:general.toolbar.pinsLabel')}</span>
                 </div>
                 <div className="text-[10px] text-[#8696a0]">
-                  Configure which extension icons appear directly on the titlebar
+                  {t('settings:general.toolbar.pinsDesc')}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onNavigateToExtensions}
                 className="px-2.5 py-1 bg-[#202c33] hover:bg-[#2a3942] active:scale-[0.98] text-[#e9edef] hover:text-[#00a884] rounded text-xs font-medium border border-[#2c3943] transition-all flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00a884]/60"
-                title="Open Extensions page to manage titlebar pins"
+                title={t('settings:general.toolbar.pinsTitle')}
               >
                 <Puzzle className="w-3.5 h-3.5 text-[#00a884]" />
-                <span>Configure in Extensions...</span>
-                <ChevronRight className="w-3 h-3 opacity-60" />
+                <span>{t('settings:general.toolbar.pinsBtn')}</span>
+                <ChevronRight className="w-3 h-3 opacity-60 rtl:rotate-180" />
               </button>
             </div>
           </div>

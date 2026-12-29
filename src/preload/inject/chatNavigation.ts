@@ -101,7 +101,7 @@ export function getSearchBox(): HTMLElement | null {
   const candidates = Array.from(document.querySelectorAll<HTMLElement>('input[type="text"], input:not([type]), [role="textbox"]')).filter(vis);
   for (const c of candidates) {
     const label = (c.getAttribute('aria-label') || c.getAttribute('placeholder') || '').toLowerCase();
-    if (/search|buscar|cerca|recherch|pesquis|suche|поиск|खोज/i.test(label) && !c.closest('footer') && !c.closest('#main')) {
+    if (/search|buscar|cerca|recherch|pesquis|suche|zoeken|szukaj|ara\b|cari|tìm|ค้นหา|поиск|بحث|खोज|தேடு|検索|검색|搜索|搜尋/i.test(label) && !c.closest('footer') && !c.closest('#main')) {
       return c;
     }
   }
@@ -169,12 +169,12 @@ export function restoreSearchBox(sbox: HTMLElement | null, originalText: string)
   const buttons = Array.from(container.querySelectorAll<HTMLElement>('button, [role="button"]')).filter(vis);
   for (const btn of buttons) {
     const svgTitle = (btn.querySelector('title')?.textContent || '').toLowerCase();
-    if (svgTitle.includes('close') || svgTitle.includes('cancel') || svgTitle.includes('clear')) {
+    if (svgTitle.includes('close') || svgTitle.includes('cancel') || svgTitle.includes('clear') || svgTitle === 'x-alt' || svgTitle === 'ic-close') {
       clearBtn = btn;
       break;
     }
     const label = (btn.getAttribute('aria-label') || '').toLowerCase();
-    if (label === 'end icon button' || /\b(cancel|clear|close|cerrar|cancelar)\b/i.test(label)) {
+    if (label === 'end icon button' || /(cancel|clear|close|cerrar|cancelar|annuler|fermer|abbrechen|schließen|chiudi|annulla|limpar|fechar|отмен|закрыть|إلغاء|إغلاق|रद्द|बंद|ரத்து|மூடு|batal|tutup|iptal|kapat|キャンセル|閉じる|취소|닫기|取消|关闭)/i.test(label)) {
       clearBtn = btn;
       break;
     }
@@ -476,7 +476,7 @@ export function initChatNavigation(activeNotificationCallbacks: Map<string, () =
           if (svgTitle.includes('send')) return btn;
           const label = (btn.getAttribute('aria-label') || '').toLowerCase();
           if (label.includes('feedback')) continue;
-          if (/^(send|enviar)\b/i.test(label)) return btn;
+          if (/^(send|enviar|envoyer|senden|invia|verzenden|wyślij|gönder|kirim|gửi|отправить|إرسال|भेजें|அனுப்பு|送信|보내기|发送|傳送)\b/i.test(label)) return btn;
         }
         return null;
       }

@@ -15,6 +15,7 @@ import {
 } from '../../shared/notificationFormatting';
 import { state } from '../state';
 import { switchActiveAccount } from '../window';
+import { mt } from '../i18n';
 
 export interface ActiveNotificationAccount {
   accountId: string;
@@ -194,7 +195,7 @@ export class NotificationManager {
         activeConv.lastTime = now;
         if (payload.isEdit) {
           const formattedMsg = formatSingleMessage(payload.body, 140);
-          activeConv.messages = coalesceNotificationMessages(activeConv.messages, formattedMsg, { isEdit: true });
+          activeConv.messages = coalesceNotificationMessages(activeConv.messages, formattedMsg, { isEdit: true, selfPrefix: mt('main:notifications.youPrefix', { message: '' }).replace(/[:：]\s*$/, '') });
         }
         payload.body = activeConv.messages.join('\n');
       } else {
@@ -220,7 +221,7 @@ export class NotificationManager {
       if (openChatBehavior === 'disabled') {
         payload.actions = [];
       } else {
-        payload.actions = [{ id: 'default', label: 'Open Chat' }];
+        payload.actions = [{ id: 'default', label: mt('main:notifications.openChat') }];
       }
 
       payload.title = coalescedTitle;
@@ -283,7 +284,7 @@ export class NotificationManager {
 
         const trimmed = replyText.trim();
         if (activeConv && trimmed) {
-          activeConv.messages.push(`You: ${formatSingleMessage(trimmed, 140)}`);
+          activeConv.messages.push(mt('main:notifications.youPrefix', { message: formatSingleMessage(trimmed, 140) }));
           activeConv.lastTime = Date.now();
           if (activeConv.notificationId) {
             const postReplyPayload: NotificationPayload = {
@@ -392,7 +393,7 @@ export class NotificationManager {
       if (convKey && trimmed) {
         const conv = this.conversations.get(convKey);
         if (conv) {
-          conv.messages.push(`You: ${formatSingleMessage(trimmed, 140)}`);
+          conv.messages.push(mt('main:notifications.youPrefix', { message: formatSingleMessage(trimmed, 140) }));
           conv.lastTime = Date.now();
           if (conv.notificationId) {
             // Re-render the notification in-place with "You: <reply>" appended and reply box removed

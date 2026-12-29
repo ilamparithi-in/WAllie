@@ -90,7 +90,8 @@ export const WhatsAppFormattedText: React.FC<WhatsAppFormattedTextProps> = ({ te
     blocks.push(
       <pre
         key={`codeblock-${blockIdx}`}
-        className="font-mono text-[11px] bg-[#111b21] p-2.5 rounded my-1.5 border border-[#2a3942] text-[#00a884] overflow-x-auto whitespace-pre select-text"
+        dir="ltr"
+        className="font-mono text-[11px] bg-[#111b21] p-2.5 rounded my-1.5 border border-[#2a3942] text-[#00a884] overflow-x-auto whitespace-pre select-text text-start"
       >
         <code>{match[1]}</code>
       </pre>
@@ -104,7 +105,7 @@ export const WhatsAppFormattedText: React.FC<WhatsAppFormattedTextProps> = ({ te
   }
 
   return (
-    <div className={`leading-relaxed select-text text-left whitespace-pre-wrap break-words ${className}`}>
+    <div dir="auto" className={`leading-relaxed select-text text-start whitespace-pre-wrap break-words ${className}`}>
       {blocks}
     </div>
   );

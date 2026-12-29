@@ -913,4 +913,63 @@ describe('Notification Formatting Utilities', () => {
       assert.equal(matchedEdited[0].content.body, 'hello everyone');
     });
   });
+
+  describe('Non-English WhatsApp Web Media & Edit Parsing', () => {
+    test('parses multilingual media lines (ES, FR, DE, RU, AR, HI, TA, JA, ZH)', () => {
+      const cases: [string, string, number][] = [
+        ['María: 2 fotos', 'photo', 2],
+        ['Jean: 3 photos', 'photo', 3],
+        ['Anna: 2 Videos', 'video', 2],
+        ['Олег: 2 фото', 'photo', 2],
+        ['أحمد: ٢ صور', 'photo', 2],
+        ['रवि: २ फ़ोटो', 'photo', 2],
+        ['அருண்: 3 புகைப்படங்கள்', 'photo', 3],
+        ['佐藤: 写真 2枚', 'photo', 2],
+        ['王明: 2 张照片', 'photo', 2],
+        ['María: 🎤 Mensaje de voz (0:12)', 'voice_message', 1],
+        ['Jean: 📄 Document', 'document', 1],
+      ];
+
+      for (const [line, expectedKey, expectedCount] of cases) {
+        const parsed = parseMediaLine(line);
+        assert.ok(parsed, `Expected "${line}" to parse as media line`);
+        assert.equal(parsed.mediaDef.key, expectedKey, `Expected ${expectedKey} for "${line}"`);
+        assert.equal(parsed.count, expectedCount, `Expected count ${expectedCount} for "${line}"`);
+      }
+    });
+
+    test('falls back to emoji-first classification for unrecognized language nouns', () => {
+      const parsed = parseMediaLine('Kiki: 📷 UnknownLocalizedWord');
+      assert.ok(parsed);
+      assert.equal(parsed.mediaDef.key, 'photo');
+      assert.equal(parsed.count, 1);
+    });
+
+    test('uses formatMediaLabel callback when coalescing media notifications', () => {
+      const labels: Record<string, string> = {
+        photo_one: 'Foto',
+        photo_other: '{{count}} fotos',
+      };
+      const formatter = (key: string, count: number) =>
+        count === 1 ? labels[`${key}_one`] : labels[`${key}_other`].replace('{{count}}', String(count));
+
+      let messages: string[] = [];
+      messages = coalesceNotificationMessages(messages, 'María: 📷 Foto', {
+        formatMediaLabel: formatter,
+      });
+      messages = coalesceNotificationMessages(messages, 'María: 2 fotos', {
+        formatMediaLabel: formatter,
+      });
+      assert.deepEqual(messages, ['María: 📷 2 fotos']);
+    });
+
+    test('preserves localized selfPrefix reply line when editing incoming 1-on-1 message', () => {
+      let messages = ['¿Nos vemos a las 5?', 'Tú: ¡Perfecto!'];
+      messages = coalesceNotificationMessages(messages, '¿Nos vemos a las 6?', {
+        isEdit: true,
+        selfPrefix: 'Tú',
+      });
+      assert.deepEqual(messages, ['¿Nos vemos a las 6?', 'Tú: ¡Perfecto!']);
+    });
+  });
 });

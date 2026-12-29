@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ExternalLink, RefreshCw, XCircle, X } from 'lucide-react';
 import type { ToastAction } from '../../shared/types';
 import type { ToastItem } from '../types';
@@ -11,6 +12,7 @@ interface ToastCardProps {
 }
 
 export const ToastCard: React.FC<ToastCardProps> = ({ toast, onDismiss, onReopen, onAction }) => {
+  const { t } = useTranslation(['dialogs', 'common']);
   const isCancelled = toast.message.toLowerCase().includes('cancel');
   const isReloadAction = toast.action?.type === 'reload-account';
   const canReopen = Boolean(isCancelled && toast.url);
@@ -86,10 +88,10 @@ export const ToastCard: React.FC<ToastCardProps> = ({ toast, onDismiss, onReopen
       } ${
         canReopen ? 'cursor-pointer hover:bg-[#25323a] hover:border-[#f15c6d]/80 transition-all select-none' : ''
       }`}
-      title={canReopen ? 'Click to reopen prompt' : undefined}
+      title={canReopen ? t('dialogs:toast.clickToReopen') : undefined}
     >
       {/* KDE-style Expiration Progress Bar at the Top */}
-      <div className="absolute top-0 left-0 right-0 h-[3px] bg-black/25 overflow-hidden rounded-t-xl">
+      <div className="absolute top-0 start-0 end-0 h-[3px] bg-black/25 overflow-hidden rounded-t-xl">
         <div
           className={`h-full transition-none ${barClass}`}
           style={{ width: `${progress}%` }}
@@ -114,7 +116,7 @@ export const ToastCard: React.FC<ToastCardProps> = ({ toast, onDismiss, onReopen
         )}
         {canReopen && (
           <p className="text-[9px] text-[#f15c6d] font-medium mt-1">
-            Click to reopen prompt
+            {t('dialogs:toast.clickToReopen')}
           </p>
         )}
         {toast.action && onAction && (
@@ -136,7 +138,7 @@ export const ToastCard: React.FC<ToastCardProps> = ({ toast, onDismiss, onReopen
           onDismiss(toast.id);
         }}
         className="text-[#8696a0] hover:text-[#e9edef] transition-colors p-1 rounded-md hover:bg-[#2a3942]"
-        title="Dismiss"
+        title={t('dialogs:toast.dismiss')}
       >
         <X className="w-3.5 h-3.5" />
       </button>

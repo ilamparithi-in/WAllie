@@ -12,7 +12,10 @@ import {
   openDisclaimerWindow,
   openProtocolPromptWindow,
   openAvatarZoomWindow,
+  updateTrayMenu,
 } from '../window';
+import { updateAuxiliaryWindowTitles } from '../auxiliaryWindows';
+import { changeMainLanguage, getMainLocaleInfo, getPreloadStrings, mt } from '../i18n';
 import { applyRetentionPruning } from '../notificationHistory';
 import { applyThemeMode, getThemeInfo } from '../theme';
 import { GlobalSettings } from '../../shared/types';
@@ -139,6 +142,10 @@ export function registerSettingsHandlers(): void {
 
   ipcMain.handle('settings:get-global', () => state.globalSettings);
 
+  ipcMain.handle('i18n:get-locale-info', () => getMainLocaleInfo());
+
+  ipcMain.handle('i18n:get-preload-strings', () => getPreloadStrings());
+
   ipcMain.handle('theme:get-current', () => getThemeInfo());
 
   ipcMain.handle('settings:save-global', async (_event, rawSettings: unknown) => {
@@ -148,16 +155,40 @@ export function registerSettingsHandlers(): void {
     const oldScale = state.globalSettings.appScale || 100;
     const oldRetention = state.globalSettings.notificationRetentionDays;
     const oldThemeMode = state.globalSettings.themeMode || 'system';
+    const oldLanguage = state.globalSettings.language || 'system';
     const disclaimerJustAccepted = newSettings.disclaimerAccepted && !state.globalSettings.disclaimerAccepted;
     const scaleChanged = newSettings.appScale !== undefined && newSettings.appScale !== oldScale;
     const retentionChanged = newSettings.notificationRetentionDays !== undefined && newSettings.notificationRetentionDays !== oldRetention;
     const themeChanged = newSettings.themeMode !== undefined && newSettings.themeMode !== oldThemeMode;
+    const languageChanged = newSettings.language !== undefined && newSettings.language !== oldLanguage;
 
     state.globalSettings = newSettings;
     await saveSettings(state.globalSettings);
 
     if (themeChanged) {
       applyThemeMode(newSettings.themeMode || 'system');
+    }
+
+    if (languageChanged) {
+      const localeInfo = await changeMainLanguage(newSettings.language || 'system');
+      const preloadStrings = getPreloadStrings();
+      updateTrayMenu();
+      updateAuxiliaryWindowTitles();
+
+      const targets = [
+        state.mainWindow?.webContents,
+        ...Array.from(state.auxiliaryWindows.values()).map((w) => (w && !w.isDestroyed() ? w.webContents : null)),
+        ...Array.from(state.sandboxWindows.values()).map((w) => (w && !w.isDestroyed() ? w.webContents : null)),
+        ...Array.from(state.accountViews.values()).map((v) => (v && !v.webContents.isDestroyed() ? v.webContents : null)),
+      ];
+      for (const wc of targets) {
+        if (wc && !wc.isDestroyed()) {
+          try {
+            wc.send('i18n:language-changed', localeInfo);
+            wc.send('i18n:preload-strings-changed', preloadStrings);
+          } catch {}
+        }
+      }
     }
 
     if (state.mainWindow && !state.mainWindow.isDestroyed()) {
@@ -199,12 +230,15 @@ export function registerSettingsHandlers(): void {
             try {
               const result = await dialog.showMessageBox(targetWindow, {
                 type: 'question',
-                buttons: ['Keep Scale', 'Revert Scale'],
+                buttons: [
+                  mt('main:dialogs.confirmAppScale.keep'),
+                  mt('main:dialogs.confirmAppScale.revert'),
+                ],
                 defaultId: 0,
                 cancelId: 1,
-                title: 'Confirm App Scale',
-                message: `App Scale changed to ${newSettings.appScale}%`,
-                detail: 'Does WAllie UI display properly at this scale level?',
+                title: mt('main:dialogs.confirmAppScale.title'),
+                message: mt('main:dialogs.confirmAppScale.message', { scale: newSettings.appScale }),
+                detail: mt('main:dialogs.confirmAppScale.detail'),
                 noLink: true,
               });
 

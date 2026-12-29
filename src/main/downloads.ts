@@ -7,6 +7,7 @@ import { showAppToast, getConfigDir, getActiveWindow } from './utils';
 import { DownloadRecord } from '../shared/types';
 import { notificationManager } from './notifications/index';
 import { saveSettings } from './config';
+import { mt } from './i18n';
 export {
   LARGE_FILE_THRESHOLD,
   computeFileSha256Sync,
@@ -504,7 +505,7 @@ export class DownloadManager extends EventEmitter {
     const current = state.globalSettings?.defaultDownloadsPath || app.getPath('downloads');
     const targetWin = getActiveWindow();
     const result = await dialog.showOpenDialog(targetWin as any, {
-      title: 'Select Default Downloads Folder',
+      title: mt('main:dialogs.chooseDownloadsFolder.title'),
       defaultPath: current,
       properties: ['openDirectory', 'createDirectory'],
     });
@@ -612,14 +613,14 @@ export class DownloadManager extends EventEmitter {
     const timeoutMs = dismissalTimeSec === -1 ? -1 : (dismissalTimeSec === 0 ? 0 : dismissalTimeSec * 1000);
 
     await notificationManager.notify({
-      title: 'Download Complete',
-      body: `Successfully downloaded ${path.basename(finalPath)}`,
+      title: mt('main:notifications.downloadComplete'),
+      body: mt('main:notifications.downloadCompleteBody', { filename: path.basename(finalPath) }),
       icon: 'document-save',
       timeoutMs,
       actions: [
-        { id: 'default', label: 'Open' },
-        { id: 'open', label: 'Open' },
-        { id: 'show_in_folder', label: 'Show in Folder' },
+        { id: 'default', label: mt('main:notifications.actionOpen') },
+        { id: 'open', label: mt('main:notifications.actionOpen') },
+        { id: 'show_in_folder', label: mt('main:notifications.actionShowInFolder') },
       ],
       onAction: (actionId) => {
         if (actionId === 'default' || actionId === 'open') {
@@ -697,9 +698,11 @@ export class DownloadManager extends EventEmitter {
 
     if (shouldPrompt) {
       const ext = path.extname(fileName).replace(/^\./, '');
-      const filters = ext ? [{ name: `${ext.toUpperCase()} File`, extensions: [ext] }, { name: 'All Files', extensions: ['*'] }] : [{ name: 'All Files', extensions: ['*'] }];
+      const filters = ext
+        ? [{ name: `${ext.toUpperCase()}`, extensions: [ext] }, { name: mt('main:contextMenu.filterAllFiles'), extensions: ['*'] }]
+        : [{ name: mt('main:contextMenu.filterAllFiles'), extensions: ['*'] }];
       item.setSaveDialogOptions({
-        title: 'Save As',
+        title: mt('main:dialogs.saveAs.title'),
         defaultPath: path.join(promptDir, fileName),
         filters,
       });

@@ -8,6 +8,7 @@ import { HistoricalNotification } from '../shared/types';
 import { getAccountDisplayName } from '../shared/constants';
 import { decodeHtmlEntities } from '../shared/notificationFormatting';
 import { notificationManager } from './notifications/index';
+import { getMainLocale, mt } from './i18n';
 
 export const NOTIFICATION_HISTORY_FILE = path.join(getConfigDir(), 'notification_history.json');
 const HISTORY_FLUSH_DELAY = 5000;
@@ -198,7 +199,7 @@ export async function createNotification(
       type: 'message',
       id: `notif_${now.getTime()}_${Math.random().toString(36).substring(2, 9)}`,
       timestamp: now.toISOString(),
-      displayTime: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      displayTime: now.toLocaleTimeString(getMainLocale(), { hour: '2-digit', minute: '2-digit' }),
       direction: 'incoming',
       sender: {
         displayName: cleanTitle,
@@ -241,9 +242,9 @@ export async function createNotification(
     isEdit: data.isEdit,
     timeoutMs,
     canReply: isInlineReplyEnabled && data.canReply !== false,
-    replyPlaceholder: `Reply to ${cleanTitle}…`,
+    replyPlaceholder: mt('main:notifications.replyPlaceholder', { title: cleanTitle }),
     actions: [
-      { id: 'default', label: 'Open Chat' },
+      { id: 'default', label: mt('main:notifications.openChat') },
     ],
     onAction: (_actionId) => {
       if (state.mainWindow) {
@@ -287,7 +288,7 @@ export async function createLogEntry(data: { title: string; body: string }, send
       type: 'message',
       id: `log_${now.getTime()}_${Math.random().toString(36).substring(2, 9)}`,
       timestamp: now.toISOString(),
-      displayTime: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      displayTime: now.toLocaleTimeString(getMainLocale(), { hour: '2-digit', minute: '2-digit' }),
       direction: 'incoming',
       sender: {
         displayName: cleanTitle,

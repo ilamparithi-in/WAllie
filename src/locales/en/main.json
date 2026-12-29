@@ -1,0 +1,265 @@
+{
+  "tray": {
+    "tooltip": "WAllie",
+    "showWhatsApp": "Show WhatsApp",
+    "quit": "Quit"
+  },
+  "windows": {
+    "settings": "Configure WAllie",
+    "addAccount": "Add WhatsApp Account",
+    "disclaimer": "Legal Disclaimer - WAllie",
+    "protocolPrompt": "Open WhatsApp Link",
+    "displayPicture": "Display Picture",
+    "extensionTab": "Extension Tab"
+  },
+  "accountMenu": {
+    "renameAccount": "Rename Account",
+    "manageAccount": "Manage Account",
+    "unloadAccount": "Unload Account",
+    "loadAccount": "Load Account",
+    "reloadAccount": "Reload Account",
+    "deleteAccount": "Delete Account",
+    "unloadedTag": "[unloaded]",
+    "addAccount": "+ Add Account"
+  },
+  "extensionMenu": {
+    "noHidden": "No Hidden Extensions",
+    "manageExtensions": "Manage Extensions..."
+  },
+  "dialogs": {
+    "promptDefaultTitle": "Prompt",
+    "confirmDefaultTitle": "Confirm",
+    "confirmRemoveAccount": {
+      "title": "Confirm Account Removal",
+      "message": "Are you sure you want to remove \"{{name}}\"?",
+      "detail": "This will log you out, clear all session cache and storage, and delete all imported extensions for this account.",
+      "cancel": "Cancel",
+      "remove": "Remove"
+    },
+    "clearMedia": {
+      "title": "Clear Media & Databases",
+      "message": "Are you sure you want to clear media & databases for \"{{name}}\"?",
+      "detail": "This will wipe all local chat history, media cache, and databases, and will log you out of this account.",
+      "cancel": "Cancel",
+      "confirm": "Clear Data & Log Out"
+    },
+    "confirmAppScale": {
+      "title": "Confirm App Scale",
+      "message": "App Scale changed to {{scale}}%",
+      "detail": "Does WAllie UI display properly at this scale level?",
+      "keep": "Keep Scale",
+      "revert": "Revert Scale"
+    },
+    "chooseWallpaper": {
+      "title": "Choose Chat Wallpaper Image",
+      "filterImages": "Images"
+    },
+    "chooseCustomCss": {
+      "title": "Choose Custom CSS Stylesheet",
+      "filterCss": "CSS Stylesheets",
+      "filterAll": "All Files"
+    },
+    "chooseDownloadsFolder": {
+      "title": "Select Default Downloads Folder"
+    },
+    "saveAs": {
+      "title": "Save As"
+    },
+    "saveStatusMediaAs": {
+      "title": "Save Status {{mediaLabel}} As..."
+    },
+    "saveImageAs": {
+      "title": "Save Image As..."
+    },
+    "leavingWallie": {
+      "title": "Hold on! Leaving WAllie",
+      "message": "You are about to visit an external website:",
+      "detail": "{{url}}",
+      "visitSite": "Visit Site",
+      "cancel": "Cancel",
+      "trustDomain": "Trust {{domain}} and do not ask again",
+      "openedInSandbox": "Opened link in sandbox: {{domain}}",
+      "openedInExternal": "Opened link in external browser: {{domain}}"
+    },
+    "discardChanges": {
+      "title": "Discard Changes?",
+      "message": "Do you want to reload \"{{name}}\"?",
+      "detail": "Changes that you made may not be saved.",
+      "reloadPage": "Reload Page",
+      "cancel": "Cancel"
+    },
+    "extensionPermissions": {
+      "title": "Extension Permissions",
+      "message": "Install \"{{name}}\"?",
+      "noSpecialPermissions": "This extension requests no special permissions.",
+      "dangerousWarning": "⚠️ WARNING: This extension requests powerful permissions that could access your WhatsApp data.",
+      "trustFooter": "Only install extensions you trust.",
+      "cancel": "Cancel",
+      "installAnyway": "Install Anyway"
+    },
+    "importExtension": {
+      "titleFolder": "Import Unpacked Extension Folder",
+      "titleArchive": "Import Extension ZIP/CRX File",
+      "filterArchive": "Chrome Extension Archive",
+      "errorTitle": "Extension Import Error",
+      "installErrorTitle": "Extension Install Error",
+      "unknownImportError": "An unknown error occurred during import.",
+      "unknownInstallError": "An unknown error occurred during download.",
+      "unnamed": "Unnamed Extension"
+    }
+  },
+  "contextMenu": {
+    "mediaImage": "Image",
+    "mediaVideo": "Video",
+    "filterImages": "Images",
+    "filterAllFiles": "All Files",
+    "saveMedia": "Save {{mediaLabel}}",
+    "saveMediaAs": "Save {{mediaLabel}} As...",
+    "copyImage": "Copy Image",
+    "copyImageAddress": "Copy Image Address",
+    "openLinkInBrowser": "Open {{link}} in browser",
+    "openInSandbox": "Open in Sandbox",
+    "copyLink": "Copy Link",
+    "searchInGoogle": "Search in Google",
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "selectAll": "Select All",
+    "sourceItem": "Source {{id}}",
+    "entireScreen": "Entire Screen",
+    "cancel": "Cancel",
+    "reloadAccount": "Reload account",
+    "streamInterruptedToast": "Video streaming interrupted for \"{{name}}\". Reload to restore playback."
+  },
+  "notifications": {
+    "openChat": "Open Chat",
+    "reply": "Reply",
+    "replyPlaceholder": "Reply to {{title}}…",
+    "youPrefix": "You: {{message}}",
+    "downloadComplete": "Download Complete",
+    "downloadCompleteBody": "Successfully downloaded {{filename}}",
+    "actionOpen": "Open",
+    "actionShowInFolder": "Show in Folder",
+    "extensionsUpdatedTitle": "Extensions Updated",
+    "extensionsUpdatedBody_one": "Updated {{count}} extension: {{list}}",
+    "extensionsUpdatedBody_other": "Updated {{count}} extensions: {{list}}"
+  },
+  "downloadSafety": {
+    "isDirectory": "Target path is a directory",
+    "disguisedExecutable": "Executable binary signature found in media file",
+    "dangerousExecutable": "Potentially dangerous executable file; please open from folder",
+    "ioError": "Unable to verify file safety: {{error}}"
+  },
+  "sandbox": {
+    "windowTitle": "[Sandbox] {{domain}} — Zero Data Saved",
+    "defaultBrowserName": "Browser",
+    "pageTitle": "Sandbox Controls",
+    "backTitle": "Back (Alt+Left)",
+    "forwardTitle": "Forward (Alt+Right)",
+    "refreshTitle": "Refresh (Ctrl+R / F5)",
+    "loadingTitle": "Loading...",
+    "certTitleDefault": "View SSL/TLS Certificate",
+    "certTitleSecure": "Secure Connection (SSL/TLS Verified) — Click to view certificate",
+    "certTitleInsecure": "Insecure Connection (HTTP / Unencrypted) — Click to view security status",
+    "urlPlaceholder": "Search or type URL",
+    "privacyBadge": "Sandbox",
+    "privacyTooltip": "Ephemeral Sandbox: Zero browsing history, cookies, or cache saved to disk. All data is wiped on window close.",
+    "copiedPill": "Copied!",
+    "copyUrlTitle": "Copy current URL",
+    "moreOptionsTitle": "More options",
+    "menu": {
+      "openInSystemBrowser": "Open in System Browser",
+      "viewCertDetails": "View Certificate Details",
+      "developerTools": "Developer Tools",
+      "copyCurrentUrl": "Copy Current URL",
+      "reloadPage": "Reload Page"
+    },
+    "cert": {
+      "insecureTitle": "Security & Certificate: Not Secure",
+      "insecureMessage": "Connection is Not Secure",
+      "insecureDetail": "URL: {{url}}\n\nThis website does not provide a valid SSL/TLS certificate. Data transmitted is unencrypted and could be intercepted by third parties.",
+      "secureTitle": "Certificate Details - {{host}}",
+      "secureMessage": "Verified Secure Connection (SSL/TLS)",
+      "detailHost": "Host: {{host}}",
+      "detailIssuedTo": "Issued To (Subject):",
+      "detailIssuedBy": "Issued By (Issuer):",
+      "detailCN": "Common Name (CN): {{value}}",
+      "detailO": "Organization (O): {{value}}",
+      "detailValidity": "Validity:",
+      "detailValidFrom": "Valid From: {{value}}",
+      "detailValidUntil": "Valid Until: {{value}}",
+      "detailEncryption": "Encryption Details:",
+      "detailProtocol": "Protocol: {{value}}",
+      "detailCipher": "Cipher: {{value}}",
+      "detailSerial": "Serial Number: {{value}}",
+      "detailFingerprint": "SHA-256 Fingerprint:",
+      "notAvailable": "N/A",
+      "ok": "OK",
+      "copyFingerprint": "Copy SHA-256 Fingerprint"
+    },
+    "download": {
+      "warningTitle": "File Download Warning",
+      "warningMessage": "The site tried to download \"{{filename}}\"{{size}}",
+      "warningDetail": "The safety of this file cannot be checked. Do not trust or download files from random links.\n\nDo you want to download this file anyway?",
+      "cancel": "Cancel",
+      "downloadAnyway": "Download Anyway",
+      "saveTitle": "Save Downloaded File"
+    },
+    "externalApp": {
+      "title": "External Application Request Blocked in Sandbox",
+      "message": "The website requested to open an external application:",
+      "detail": "Target URI: {{uri}}\nApplication / Protocol: {{scheme}}://\n\nFor security, sandbox windows cannot launch desktop applications. If you want this website to interact with desktop apps, open this link in your default browser using the toolbar menu.",
+      "unknownUri": "Unknown application URI",
+      "ok": "OK"
+    },
+    "permissions": {
+      "thisWebsite": "This website",
+      "dialogTitle": "Sandbox Permission Request",
+      "dialogMessage": "\"{{origin}}\" is requesting access to:",
+      "dialogDetail": "Permission: {{label}}\n\n{{explanation}}\n\nDo you want to allow this sandboxed site to access this capability?\n\n(Zero data saved — Permissions are forgotten when this sandbox window closes.)",
+      "allow": "Allow",
+      "block": "Block",
+      "pointerLock": "Mouse Pointer Lock (Cursor Capture)",
+      "pointerLockDesc": "Allows the website to lock and hide your mouse cursor inside the page (commonly used for 3D games and canvas). Warning: Malicious pages can abuse this to trap your cursor and make it difficult to navigate away or close the window.",
+      "fullscreen": "Full Screen Mode",
+      "fullscreenDesc": "Allows the website to expand and take over your entire display. Warning: Malicious pages can use full screen to simulate desktop dialogs or trap user interaction.",
+      "mediaBoth": "Camera & Microphone",
+      "mediaCamera": "Camera",
+      "mediaMic": "Microphone",
+      "mediaDesc": "Allows the website to capture live {{device}} stream from your computer hardware.",
+      "displayCapture": "Screen Recording / Window Sharing",
+      "displayCaptureDesc": "Allows the website to capture your computer display, active windows, or desktop screen.",
+      "geolocation": "Location / Geolocation",
+      "geolocationDesc": "Allows the website to determine your physical location using Wi-Fi, IP, and network geolocation.",
+      "notifications": "Desktop Notifications",
+      "notificationsDesc": "Allows the website to post popups and notification alerts to your desktop.",
+      "clipboardRead": "Clipboard (Read Access)",
+      "clipboardReadDesc": "Allows the website to read data, text, or passwords currently copied to your system clipboard.",
+      "clipboardSanitizedWrite": "Clipboard (Write Access)",
+      "clipboardSanitizedWriteDesc": "Allows the website to write data to your system clipboard.",
+      "idleDetection": "User Idle Detection",
+      "idleDetectionDesc": "Allows the website to monitor when you are active at your keyboard or away from your computer.",
+      "windowManagement": "Multi-Display / Window Management",
+      "windowManagementDesc": "Allows the website to query information about connected screens and monitor resolutions.",
+      "wakeLock": "Screen Wake Lock",
+      "wakeLockDesc": "Allows the website to prevent your display from turning off or going to sleep.",
+      "other": "Browser Capability: {{permission}}",
+      "otherDesc": "The website is requesting access to the \"{{permission}}\" capability."
+    },
+    "inspectElement": "Inspect Element"
+  },
+  "preload": {
+    "devToolsTitle": "DevTools",
+    "defaultAccountBadge": "Account",
+    "pinStayOnTop": "Pin (Stay on Top)",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "close": "Close",
+    "clickToReopenPrompt": "Click to reopen prompt",
+    "dismiss": "Dismiss",
+    "webstoreAddToWallie": "Install in WAllie",
+    "webstoreInstalling": "Installing...",
+    "webstoreAdded": "Installed ✓",
+    "webstoreInstallError": "Failed. Try Again"
+  }
+}

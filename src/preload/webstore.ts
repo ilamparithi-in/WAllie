@@ -1,4 +1,5 @@
 const { ipcRenderer } = require('electron');
+import { getPreloadI18n, onPreloadI18nChange } from './i18n';
 
 export async function setupWebStoreInjection(): Promise<void> {
   try {
@@ -55,8 +56,9 @@ export async function setupWebStoreInjection(): Promise<void> {
         userSelect: 'none'
       });
 
+      const strings = getPreloadI18n();
       if (isInstalled) {
-        btn.innerText = 'Installed ✓';
+        btn.innerText = strings.webstoreAdded;
         btn.classList.add('disabled');
         Object.assign(btn.style, {
           backgroundColor: '#202c33',
@@ -66,7 +68,7 @@ export async function setupWebStoreInjection(): Promise<void> {
         });
         btn.onclick = null;
       } else {
-        btn.innerText = 'Install in WAllie';
+        btn.innerText = strings.webstoreAddToWallie;
         Object.assign(btn.style, {
           backgroundColor: '#00a884',
           color: '#111b21',
@@ -90,7 +92,7 @@ export async function setupWebStoreInjection(): Promise<void> {
           if (isInstalling) return;
           isInstalling = true;
 
-          btn!.innerText = 'Installing...';
+          btn!.innerText = getPreloadI18n().webstoreInstalling;
           Object.assign(btn!.style, {
             backgroundColor: '#202c33',
             color: '#e9edef',
@@ -114,7 +116,7 @@ export async function setupWebStoreInjection(): Promise<void> {
       }
 
       function showErrorState() {
-        btn!.innerText = 'Failed. Try Again';
+        btn!.innerText = getPreloadI18n().webstoreInstallError;
         Object.assign(btn!.style, {
           backgroundColor: '#ea4335',
           color: '#ffffff',
@@ -144,6 +146,9 @@ export async function setupWebStoreInjection(): Promise<void> {
     } else {
       window.addEventListener('DOMContentLoaded', init, { once: true });
     }
+    onPreloadI18nChange(() => {
+      if (!isInstalling) checkAndUpdateButton();
+    });
   } catch (err) {
     console.error('[wallie] Failed to setup webstore injection:', err);
   }

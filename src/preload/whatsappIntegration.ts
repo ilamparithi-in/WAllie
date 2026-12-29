@@ -126,22 +126,43 @@ export function setupWhatsAppIntegration(mainWorldScript: string): void {
 
     const fallbackEl = container.querySelector('span[title], div[title]');
     const rawFallback = (fallbackEl?.getAttribute('title') || fallbackEl?.textContent || '').trim();
-    return rawFallback.replace(/^(?:Download|View)\s+["“']?/i, '').replace(/["”']?$/i, '').trim();
+    return rawFallback
+      .replace(/^(?:Download|View|Descargar|Ver|T[eé]l[eé]charger|Voir|Herunterladen|Ansehen|Scarica|Visualizza|Baixar|Visualizar|Скачать|Просмотр|تحميل|عرض|डाउनलोड|देखें|பதிவிறக்கு|காண்க|Unduh|Lihat|İndir|Görüntüle|Pobierz|下载|查看|ダウンロード|表示|다운로드|보기)\s+["“'«]?/i, '')
+      .replace(/["”'»]?$/i, '')
+      .trim();
   }
 
   function parseSizeToBytes(sizeStr: string): number | undefined {
-    const match = sizeStr.trim().match(/^([\d.]+)\s*(B|kB|KB|MB|GB|TB)$/i);
+    const normalized = sizeStr.trim().replace(/,/g, '.');
+    const match = normalized.match(/^([\d.]+)\s*(B|o|Б|kB|KB|Ko|КБ|MB|Mo|МБ|GB|Go|ГБ|TB|To|ТБ|バイト)$/i);
     if (!match) return undefined;
     const num = parseFloat(match[1]);
     const unit = match[2].toUpperCase();
     if (isNaN(num)) return undefined;
     switch (unit) {
-      case 'B': return Math.round(num);
-      case 'KB': return Math.round(num * 1024);
-      case 'MB': return Math.round(num * 1024 * 1024);
-      case 'GB': return Math.round(num * 1024 * 1024 * 1024);
-      case 'TB': return Math.round(num * 1024 * 1024 * 1024 * 1024);
-      default: return undefined;
+      case 'B':
+      case 'O':
+      case 'Б':
+      case 'バイト':
+        return Math.round(num);
+      case 'KB':
+      case 'KO':
+      case 'КБ':
+        return Math.round(num * 1024);
+      case 'MB':
+      case 'MO':
+      case 'МБ':
+        return Math.round(num * 1024 * 1024);
+      case 'GB':
+      case 'GO':
+      case 'ГБ':
+        return Math.round(num * 1024 * 1024 * 1024);
+      case 'TB':
+      case 'TO':
+      case 'ТБ':
+        return Math.round(num * 1024 * 1024 * 1024 * 1024);
+      default:
+        return undefined;
     }
   }
 
@@ -172,7 +193,13 @@ export function setupWhatsAppIntegration(mainWorldScript: string): void {
       const ariaLabel = (menuItem.getAttribute('aria-label') || '').trim().toLowerCase();
       const title = (menuItem.getAttribute('title') || '').trim().toLowerCase();
       const svgTitle = menuItem.querySelector('svg title')?.textContent?.trim().toLowerCase();
-      const isDownloadText = text === 'download' || text.startsWith('download') || ariaLabel === 'download' || title === 'download' || svgTitle === 'ic-download';
+      const downloadVerbRegex = /^(?:download|descargar|t[eé]l[eé]charger|herunterladen|scarica|baixar|downloaden|скачать|تحميل|डाउनलोड|பதிவிறக்கு|unduh|indir|pobierz|tải\s*xuống|ดาวน์โหลด|ダウンロード|다운로드|下载|下載)\b/i;
+      const isDownloadText =
+        svgTitle === 'ic-download' ||
+        svgTitle === 'wds-ic-download' ||
+        downloadVerbRegex.test(text) ||
+        downloadVerbRegex.test(ariaLabel) ||
+        downloadVerbRegex.test(title);
       const hasDownloadIcon = !!menuItem.querySelector('[data-icon*="download"], [data-testid*="download"]');
       const isInsideMenu = !!target.closest('[role="application"], [data-testid="context-menu"], [class*="popup"], [class*="menu"], [class*="dropdown"], [role="menu"]');
       const isInsideMediaViewer = !!target.closest('[data-testid="media-viewer-modal"], [data-animate-media-viewer="true"], [data-testid="drawer-fullscreen"]');
@@ -198,7 +225,7 @@ export function setupWhatsAppIntegration(mainWorldScript: string): void {
 
       // Ensure the click was strictly inside the document card / document space (the darker inner rectangle)
       const docCard = target.closest<HTMLElement>(
-        '[data-testid="document-thumb"], [data-testid="document-thumb-details"], [data-testid="audio-play"], [data-testid="audio-download"], [role="button"][title^="Download "], [role="button"][title^="View "]'
+        '[data-testid="document-thumb"], [data-testid="document-thumb-details"], [data-testid="audio-play"], [data-testid="audio-download"], [role="button"]:has([data-icon*="document"]), [role="button"]:has([data-icon*="download"]), [role="button"][title^="Download "], [role="button"][title^="View "]'
       );
       if (!docCard) {
         return;
@@ -255,10 +282,9 @@ export function setupWhatsAppIntegration(mainWorldScript: string): void {
           : node.querySelector('[data-animate-modal-popup="true"], [role="dialog"], [data-testid="confirm-popup"]');
         if (modal) {
           const text = (modal.textContent || '').toLowerCase();
-          const isPhoneError = text.includes('no longer exists on your phone') ||
-            text.includes("can't download") ||
-            text.includes('cannot download') ||
-            (text.includes('resend') && text.includes('ask'));
+          const hasDownloadFailPhrases =
+            /no longer exists on your phone|can't download|cannot download|ya no existe en tu tel|no se puede descargar|n'existe plus sur votre t[eé]l|impossible de t[eé]l[eé]charger|existiert nicht mehr auf deinem|kann nicht heruntergeladen|non esiste pi[uù] sul telefono|impossibile scaricare|n[aã]o existe mais no seu celular|n[aã]o foi poss[ií]vel baixar|больше не существует на|не удается скачать|لم يعد موجود|تعذر تنزيل|फ़ोन पर मौजूद नहीं|डाउनलोड नहीं हो|தொலைபேசியில் இல்லை|பதிவிறக்க முடியவில்லை|手机上不存在|无法下载|携帯電話に存在しません|ダウンロードできません|휴대전화에 더 이상 존재하지|다운로드할 수 없|tidak ada lagi di ponsel|tidak dapat mengunduh|telefonunuzda artık yok|indirilemiyor/i.test(text);
+          const isPhoneError = hasDownloadFailPhrases || (text.includes('resend') && text.includes('ask'));
           if (isPhoneError) {
             console.log('[wallie] Detected WhatsApp download failure modal:', text.slice(0, 80));
             ipcRenderer.send('download:failure-detected', { text });

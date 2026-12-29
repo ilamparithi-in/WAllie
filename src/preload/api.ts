@@ -18,6 +18,7 @@ import type {
   WebErrorDetails,
   ToastAction,
   ToastPayload,
+  LocaleInfo,
 } from '../shared/types';
 import type { GoogleFontResolution } from '../shared/fonts';
 
@@ -40,6 +41,7 @@ export type {
   NativePromptOptions,
   NativePromptResult,
   NativeConfirmOptions,
+  LocaleInfo,
 };
 
 export interface ElectronAPI {
@@ -116,6 +118,8 @@ export interface ElectronAPI {
   // Global & Account Settings Controls
   getGlobalSettings: () => Promise<GlobalSettings>;
   saveGlobalSettings: (settings: GlobalSettings) => Promise<boolean>;
+  getLocaleInfo: () => Promise<LocaleInfo>;
+  onLanguageChanged: (callback: (info: LocaleInfo) => void) => () => void;
   updateAccountSettings: (accountId: string, settings: { cameraEnabled: boolean; micEnabled: boolean; notificationsEnabled: boolean }) => Promise<boolean>;
 
   // Download controls
@@ -279,6 +283,12 @@ export const api: ElectronAPI = {
   resolveGoogleFont: (family, cachedUrl) => ipcRenderer.invoke('system:resolve-google-font', family, cachedUrl),
   relaunchApp: () => ipcRenderer.send('app:relaunch'),
   focusActiveAccount: () => ipcRenderer.send('account:focus-active'),
+  getLocaleInfo: () => ipcRenderer.invoke('i18n:get-locale-info'),
+  onLanguageChanged: (callback) => {
+    const subscription = (_event: unknown, info: LocaleInfo) => callback(info);
+    ipcRenderer.on('i18n:language-changed', subscription);
+    return () => ipcRenderer.removeListener('i18n:language-changed', subscription);
+  },
   getThemeInfo: () => ipcRenderer.invoke('theme:get-current'),
   onThemeChanged: (callback) => {
     const subscription = (_event: unknown, info: { themeMode: 'system' | 'light' | 'dark'; shouldUseDarkColors: boolean }) => callback(info);

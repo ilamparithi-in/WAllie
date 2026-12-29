@@ -196,7 +196,7 @@ html.light .settings-modal-body,
 html.light .settings-subpage-container,
 [data-theme="light"] .settings-subpage-container {
   background-color: #ffffff !important;
-  border-left-color: #d1d7db !important;
+  border-inline-start-color: #d1d7db !important;
 }
 
 html.light .settings-menu-card,
@@ -625,8 +625,23 @@ html.light .peer:checked + div::after,
   }
 }
 
+@keyframes subpage-fade-in-rtl {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .subpage-animate {
   animation: subpage-fade-in 0.22s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+[dir="rtl"] .subpage-animate {
+  animation-name: subpage-fade-in-rtl;
 }
 
 /* Windows 10 Fluent Window Open/Close Animations */
@@ -709,12 +724,42 @@ html.light .peer:checked + div::after,
   }
 }
 
+@keyframes win10-toast-enter-rtl {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes win10-toast-exit-rtl {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
 .win10-toast-enter {
   animation: win10-toast-enter 0.3s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
 }
 
 .win10-toast-exit {
   animation: win10-toast-exit 0.3s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+}
+
+[dir="rtl"] .win10-toast-enter {
+  animation-name: win10-toast-enter-rtl;
+}
+
+[dir="rtl"] .win10-toast-exit {
+  animation-name: win10-toast-exit-rtl;
 }
 
 /* Modal Fade Animations */

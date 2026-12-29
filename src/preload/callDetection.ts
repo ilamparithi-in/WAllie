@@ -30,7 +30,9 @@ export function setupCallDetection(): void {
 
     const acceptKeywords = [
       'accept', 'answer', 'pick up', 'take call', 'join call', 'annehmen', 'accepter',
-      'aceptar', 'rispondi', 'atender', 'beantwoorden', 'svara', 'besvar'
+      'aceptar', 'contestar', 'rispondi', 'atender', 'beantwoorden', 'svara', 'besvar',
+      'принять', 'ответить', 'قبول', 'رد', 'स्वीकार', 'ஏற்கவும்', 'kabul', 'terima',
+      'odbierz', 'nhận', 'รับสาย', '応答', '수락', '받기', '接听', '接聽'
     ];
     const isAccept = acceptKeywords.some(kw => ariaLabel.includes(kw) || testId.includes(kw) || title.includes(kw) || text === kw || icon.includes(kw)) ||
       testId.includes('call-accept') || testId.includes('call-answer') || icon.includes('call-accept') || icon.includes('call-answer') || icon.includes('phone-call');
@@ -39,7 +41,9 @@ export function setupCallDetection(): void {
 
     const declineKeywords = [
       'decline', 'reject', 'dismiss', 'ignore', 'ablehnen', 'refuser',
-      'rechazar', 'rifiuta', 'recusar', 'weigeren', 'avvisa', 'afvis'
+      'rechazar', 'rifiuta', 'recusar', 'weigeren', 'avvisa', 'afvis',
+      'отклонить', 'сбросить', 'رفض', 'अस्वीकार', 'நிராகரி', 'reddet', 'tolak',
+      'odrzuć', 'từ chối', 'ปฏิเสธ', '拒否', '거절', '拒绝', '拒絕'
     ];
     const isDecline = declineKeywords.some(kw => ariaLabel.includes(kw) || testId.includes(kw) || title.includes(kw) || text === kw || icon.includes(kw)) ||
       testId.includes('call-decline') || testId.includes('call-reject') || icon.includes('call-decline') || icon.includes('call-reject') || icon.includes('call-end');
@@ -77,7 +81,7 @@ export function setupCallDetection(): void {
 
   const checkActiveCall = () => {
     const hasActiveControls = !!document.querySelector(
-      '[data-testid*="hangup"], [data-testid*="end-call"], [data-icon*="end-call"], button[aria-label*="end call" i], button[aria-label*="hang up" i]'
+      '[data-testid*="hangup"], [data-testid*="end-call"], [data-icon*="end-call"], [data-icon*="hangup"], button[aria-label*="end call" i], button[aria-label*="hang up" i], button[aria-label*="finalizar llamada" i], button[aria-label*="colgar" i], button[aria-label*="raccrocher" i], button[aria-label*="auflegen" i], button[aria-label*="desligar" i], button[aria-label*="riattacca" i], button[aria-label*="завершить" i], button[aria-label*="إنهاء" i], button[aria-label*="通話終了" i], button[aria-label*="통화 종료" i], button[aria-label*="挂断" i]'
     );
     if (hasActiveControls) {
       reportCallStatus('answered');

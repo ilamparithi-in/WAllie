@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { User, Trash2, Database, Shield, Puzzle, Palette, Bell, ExternalLink, Plus } from 'lucide-react';
 import type { AccountInfo, GlobalSettings } from '../../../preload';
 
@@ -25,27 +26,28 @@ export const AccountsSettingsPage: React.FC<AccountsSettingsPageProps> = ({
   setActivePage,
   onOpenAddAccount,
 }) => {
+  const { t } = useTranslation(['settings', 'common']);
   return (
     <div className="space-y-5 subpage-animate">
       <div>
         <div className="flex items-center justify-between border-b border-[#222d34] pb-2">
           <h3 className="text-sm font-semibold text-[#e9edef] flex items-center gap-1.5">
             <User className="w-4 h-4 text-[#00a884]" />
-            <span>Manage Accounts</span>
+            <span>{t('settings:accounts.title')}</span>
           </h3>
           {onOpenAddAccount && (
             <button
               onClick={onOpenAddAccount}
               className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#00a884]/20 hover:bg-[#00a884]/30 text-[#00a884] border border-[#00a884]/40 text-xs font-medium transition-colors"
-              title="Add New Account"
+              title={t('settings:accounts.addAccountTitle')}
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Add Account</span>
+              <span>{t('settings:accounts.addAccountBtn')}</span>
             </button>
           )}
         </div>
         <p className="text-[11px] text-[#8696a0] mt-2 mb-4 leading-relaxed">
-          Set custom names and emojis, configure startup preloading, delete accounts, or jump to profile-specific settings.
+          {t('settings:accounts.description')}
         </p>
 
         {/* Default Account for External Links */}
@@ -54,10 +56,10 @@ export const AccountsSettingsPage: React.FC<AccountsSettingsPageProps> = ({
             <div className="flex-1 min-w-0">
               <div className="font-semibold text-xs text-[#e9edef] flex items-center gap-1.5">
                 <ExternalLink className="w-3.5 h-3.5 text-[#00a884]" />
-                <span>Default Account for External Links</span>
+                <span>{t('settings:accounts.defaultLinkTitle')}</span>
               </div>
               <p className="text-[10px] text-[#8696a0] mt-0.5 leading-relaxed">
-                Choose which account automatically opens when clicking external whatsapp:// or chat links.
+                {t('settings:accounts.defaultLinkDesc')}
               </p>
             </div>
             <select
@@ -65,7 +67,7 @@ export const AccountsSettingsPage: React.FC<AccountsSettingsPageProps> = ({
               onChange={(e) => handleToggleGlobalSetting('defaultProtocolAccountId', e.target.value)}
               className="bg-[#202c33] text-[#e9edef] px-2.5 py-1.5 rounded border border-[#222d34] text-[11px] outline-none focus:border-[#00a884] cursor-pointer"
             >
-              <option value="ask">Ask Everytime</option>
+              <option value="ask">{t('settings:accounts.askEverytime')}</option>
               {accounts.map((acc) => (
                 <option key={acc.id} value={acc.id}>
                   {acc.emoji ? `${acc.emoji} ` : ''}{acc.name}
@@ -92,10 +94,10 @@ export const AccountsSettingsPage: React.FC<AccountsSettingsPageProps> = ({
                           : 'bg-[#8696a0]/20 text-[#8696a0] border border-[#8696a0]/30'
                       }`}
                     >
-                      {acc.isLoaded !== false ? 'Loaded' : 'Unloaded'}
+                      {acc.isLoaded !== false ? t('common:status.loaded') : t('common:status.unloaded')}
                     </span>
                   </div>
-                  <span className="text-[10px] text-[#8696a0] block truncate">{acc.id}</span>
+                  <span dir="ltr" className="text-[10px] text-[#8696a0] block truncate text-start">{acc.id}</span>
                 </div>
                 
                 {/* Name Input */}
@@ -107,13 +109,13 @@ export const AccountsSettingsPage: React.FC<AccountsSettingsPageProps> = ({
                     setAccounts(prev => prev.map(a => a.id === acc.id ? { ...a, name: newName } : a));
                     await window.electronAPI.renameAccount(acc.id, newName);
                   }}
-                  placeholder="Account Name"
+                  placeholder={t('settings:accounts.namePlaceholder')}
                   className="bg-[#202c33] text-[#e9edef] px-2 py-1 rounded border border-[#222d34] text-[11px] outline-none focus:border-[#00a884] w-28"
                 />
               </div>
 
               <div className="flex items-center gap-2 pt-2 border-t border-[#222d34]/60">
-                <span className="text-[11px] text-[#8696a0]">Emoji:</span>
+                <span className="text-[11px] text-[#8696a0]">{t('settings:accounts.emojiLabel')}</span>
                 
                 {/* Emoji Input */}
                 <input
@@ -124,7 +126,7 @@ export const AccountsSettingsPage: React.FC<AccountsSettingsPageProps> = ({
                     setAccounts(prev => prev.map(a => a.id === acc.id ? { ...a, emoji } : a));
                     await window.electronAPI.updateAccountEmoji(acc.id, emoji);
                   }}
-                  placeholder="Emoji"
+                  placeholder={t('settings:accounts.emojiPlaceholder')}
                   maxLength={8}
                   className="bg-[#202c33] text-[#e9edef] px-2 py-1 rounded border border-[#222d34] text-[11px] outline-none focus:border-[#00a884] w-14 text-center"
                 />
@@ -148,14 +150,14 @@ export const AccountsSettingsPage: React.FC<AccountsSettingsPageProps> = ({
 
               {/* Row 2: Action Buttons */}
               <div className="flex items-center gap-1.5 pt-2 border-t border-[#222d34]/60">
-                <span className="text-[10px] text-[#8696a0] mr-1">Actions:</span>
+                <span className="text-[10px] text-[#8696a0] me-1">{t('settings:accounts.actionsLabel')}</span>
                 <button
                   onClick={() => handleDeleteAccount(acc.id)}
                   disabled={accounts.length <= 1}
                   className={`p-1.5 rounded hover:bg-[#202c33] transition-colors ${
                     accounts.length <= 1 ? 'text-[#374248] cursor-not-allowed' : 'text-[#ea4335] hover:text-[#ff5c4c]'
                   }`}
-                  title={accounts.length <= 1 ? "Cannot delete the last remaining account" : "Delete Account"}
+                  title={accounts.length <= 1 ? t('settings:accounts.cannotDeleteLast') : t('settings:accounts.deleteAccount')}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -165,7 +167,7 @@ export const AccountsSettingsPage: React.FC<AccountsSettingsPageProps> = ({
                     setActivePage('storage');
                   }}
                   className="p-1.5 rounded hover:bg-[#202c33] text-[#8696a0] hover:text-[#00a884] transition-colors"
-                  title="Storage Usage"
+                  title={t('settings:accounts.storageUsage')}
                 >
                   <Database className="w-3.5 h-3.5" />
                 </button>
@@ -175,7 +177,7 @@ export const AccountsSettingsPage: React.FC<AccountsSettingsPageProps> = ({
                     setActivePage('permissions');
                   }}
                   className="p-1.5 rounded hover:bg-[#202c33] text-[#8696a0] hover:text-[#00a884] transition-colors"
-                  title="Browser Permissions"
+                  title={t('settings:accounts.browserPermissions')}
                 >
                   <Shield className="w-3.5 h-3.5" />
                 </button>
@@ -185,7 +187,7 @@ export const AccountsSettingsPage: React.FC<AccountsSettingsPageProps> = ({
                     setActivePage('extensions');
                   }}
                   className="p-1.5 rounded hover:bg-[#202c33] text-[#8696a0] hover:text-[#00a884] transition-colors"
-                  title="Chrome Extensions"
+                  title={t('settings:accounts.chromeExtensions')}
                 >
                   <Puzzle className="w-3.5 h-3.5" />
                 </button>
@@ -195,7 +197,7 @@ export const AccountsSettingsPage: React.FC<AccountsSettingsPageProps> = ({
                     setActivePage('css');
                   }}
                   className="p-1.5 rounded hover:bg-[#202c33] text-[#8696a0] hover:text-[#00a884] transition-colors"
-                  title="Custom CSS / Theme"
+                  title={t('settings:accounts.customCssTheme')}
                 >
                   <Palette className="w-3.5 h-3.5" />
                 </button>
@@ -206,7 +208,7 @@ export const AccountsSettingsPage: React.FC<AccountsSettingsPageProps> = ({
                     setActivePage('notifications');
                   }}
                   className="p-1.5 rounded hover:bg-[#202c33] text-[#8696a0] hover:text-[#00a884] transition-colors"
-                  title="Notification History"
+                  title={t('settings:accounts.notificationHistory')}
                 >
                   <Bell className="w-3.5 h-3.5" />
                 </button>
@@ -232,7 +234,7 @@ export const AccountsSettingsPage: React.FC<AccountsSettingsPageProps> = ({
                     }}
                     className="accent-[#00a884] w-3.5 h-3.5 cursor-pointer rounded flex-shrink-0"
                   />
-                  <span className="text-[11px] text-[#e9edef] font-medium">Load account on launch</span>
+                  <span className="text-[11px] text-[#e9edef] font-medium">{t('settings:accounts.loadOnLaunch')}</span>
                 </label>
               </div>
             </div>

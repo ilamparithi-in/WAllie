@@ -19,6 +19,7 @@ import {
   openAddAccountWindow,
 } from '../window';
 import { injectAccountStyling } from '../views';
+import { mt } from '../i18n';
 import { AccountSettings, DEFAULT_ACCOUNT_SETTINGS } from '../../shared/types';
 import {
   validate,
@@ -229,13 +230,13 @@ export function registerAccountHandlers(): void {
 
     const menu = Menu.buildFromTemplate([
       {
-        label: 'Rename Account',
+        label: mt('main:accountMenu.renameAccount'),
         click: () => {
           state.mainWindow?.webContents.send('account:trigger-rename', accountId);
         },
       },
       {
-        label: 'Manage Account',
+        label: mt('main:accountMenu.manageAccount'),
         click: () => {
           state.mainWindow?.webContents.send('settings:open-manage-accounts', accountId);
         },
@@ -243,19 +244,19 @@ export function registerAccountHandlers(): void {
       { type: 'separator' },
       isLoaded
         ? {
-          label: 'Unload Account',
+          label: mt('main:accountMenu.unloadAccount'),
           click: async () => {
             await unloadAccountLogic(accountId);
           },
         }
         : {
-          label: 'Load Account',
+          label: mt('main:accountMenu.loadAccount'),
           click: async () => {
             await loadAccountLogic(accountId);
           },
         },
       {
-        label: 'Reload Account',
+        label: mt('main:accountMenu.reloadAccount'),
         click: () => {
           const view = state.accountViews.get(accountId);
           if (view && !view.webContents.isDestroyed()) {
@@ -265,7 +266,7 @@ export function registerAccountHandlers(): void {
       },
       { type: 'separator' },
       {
-        label: 'Delete Account',
+        label: mt('main:accountMenu.deleteAccount'),
         enabled: state.accounts.length > 1,
         click: async () => {
           await removeAccountLogic(accountId);
@@ -303,12 +304,15 @@ export function registerAccountHandlers(): void {
         if (parentWindow && !parentWindow.isDestroyed()) {
           const choice = await dialog.showMessageBox(parentWindow, {
             type: 'warning',
-            buttons: ['Cancel', 'Clear Data & Log Out'],
+            buttons: [
+              mt('main:dialogs.clearMedia.cancel'),
+              mt('main:dialogs.clearMedia.confirm'),
+            ],
             defaultId: 0,
             cancelId: 0,
-            title: 'Clear Media & Databases',
-            message: `Are you sure you want to clear media & databases for "${account.name}"?`,
-            detail: 'This will wipe all local chat history, media cache, and databases, and will log you out of this account.',
+            title: mt('main:dialogs.clearMedia.title'),
+            message: mt('main:dialogs.clearMedia.message', { name: account.name }),
+            detail: mt('main:dialogs.clearMedia.detail'),
           });
 
           if (choice.response !== 1) {
@@ -443,7 +447,7 @@ export function registerAccountHandlers(): void {
       ...accounts.map((acc) => {
         const isLoaded = isAccountLoaded(acc.id);
         const unread = acc.unreadCount > 0 ? ` (${acc.unreadCount > 99 ? '99+' : acc.unreadCount})` : '';
-        const status = !isLoaded ? ' [unloaded]' : '';
+        const status = !isLoaded ? ` ${mt('main:accountMenu.unloadedTag')}` : '';
         const label = `${acc.emoji ? acc.emoji + ' ' : ''}${acc.name}${unread}${status}`;
         return {
           label,
@@ -456,7 +460,7 @@ export function registerAccountHandlers(): void {
       }),
       { type: 'separator' },
       {
-        label: '+ Add Account',
+        label: mt('main:accountMenu.addAccount'),
         click: () => {
           openAddAccountWindow();
         },

@@ -9,6 +9,7 @@ import { createMainWindow, createTray } from './window';
 import { saveWindowStateImmediate } from './windowState';
 import { checkForWebStoreUpdates, syncAllAccountsBuiltinExtensions } from './extensions';
 import { initTheme } from './theme';
+import { initMainI18n } from './i18n';
 import { startDevBridge } from './devBridge';
 import { getDesktopEntryName } from './utils';
 
@@ -73,6 +74,12 @@ if (!state.globalSettings.hardwareAcceleration) {
   app.disableHardwareAcceleration();
 }
 
+// Align Chromium UI locale (used by standalone extensions' chrome.i18n and native OS widgets)
+// when the user explicitly selects a non-system language in WAllie Settings.
+if (state.globalSettings.language && state.globalSettings.language !== 'system') {
+  app.commandLine.appendSwitch('lang', state.globalSettings.language);
+}
+
 // Enforce single-instance lock
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
@@ -108,6 +115,7 @@ registerIpcHandlers();
 
 if (gotTheLock) {
   app.whenReady().then(async () => {
+    initMainI18n(state.globalSettings?.language, app.getLocale());
     initTheme();
 
     // Register custom protocol clients

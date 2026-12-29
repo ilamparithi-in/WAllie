@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 
 export interface ModalProps {
@@ -110,6 +111,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   if (!isOpen && !isClosing) return null;
 
+  const { t } = useTranslation('common');
   const titleId = ariaLabelledBy || (title && typeof title === 'string' ? `modal-title-${modalId}` : undefined);
 
   // Default backdrop styling: dark backdrop blur centered
@@ -150,7 +152,7 @@ export const Modal: React.FC<ModalProps> = ({
           {/* Header */}
           {(title || headerIcon || showCloseButton || headerAction) && (
             <div className={`flex items-center justify-between pb-3 border-b border-[#222d34]/60 shrink-0 ${headerClassName}`}>
-              <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              <div className="flex items-center gap-2.5 min-w-0 pe-2">
                 {headerIcon}
                 <div className="min-w-0">
                   {title && (
@@ -173,8 +175,8 @@ export const Modal: React.FC<ModalProps> = ({
                     onClick={handleClose}
                     disabled={disableClose}
                     className="p-1 rounded-lg text-[#8696a0] hover:text-[#e9edef] hover:bg-[#182229] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                    title="Close"
-                    aria-label="Close"
+                    title={t('actions.close')}
+                    aria-label={t('actions.close')}
                   >
                     <X className="w-4 h-4" />
                   </button>

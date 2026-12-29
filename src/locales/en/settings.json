@@ -1,0 +1,526 @@
+{
+  "modal": {
+    "title": "Application Settings",
+    "categoriesAriaLabel": "Settings Categories",
+    "openInNewWindow": "Open in new window",
+    "openInNewWindowAria": "Open settings in a separate window",
+    "closeSettings": "Close Settings",
+    "aboutDescription": "Unofficial Electron-based WhatsApp Client for Linux with Multi-account and Extensions Support",
+    "licenseBy": "MIT License • By Ilamparithi M",
+    "copyDiagnosticsTitle": "Copy build diagnostics to clipboard",
+    "copyDetails": "Copy details",
+    "copied": "Copied!",
+    "viewDisclaimer": "View Legal Disclaimer",
+    "openDevTools": "Open Wallie DevTools",
+    "leaveStar": "Leave a star! ⭐",
+    "donate": "Donate 💖",
+    "reloadRequired": "Reload required",
+    "reloadRequiredDesc": "Please reload the page to apply your changes.",
+    "reloadPage": "Reload Page",
+    "menu": {
+      "accounts": {
+        "title": "Manage Accounts",
+        "description": "Customize account names and emojis"
+      },
+      "general": {
+        "title": "General Settings",
+        "description": "Tray, desktop alerts & dismissal timeout, GPU acceleration"
+      },
+      "downloads": {
+        "title": "Downloads",
+        "description": "Default folder, Save As dialog, and file click behavior"
+      },
+      "preload": {
+        "title": "Accounts to load on launch",
+        "description": "Select which accounts get preloaded in the background"
+      },
+      "permissions": {
+        "title": "Browser permissions",
+        "description": "Manage camera, mic, notifications, geolocation, and clipboard access"
+      },
+      "extensions": {
+        "title": "Chrome Extensions",
+        "description": "Manage helper extensions and plugins"
+      },
+      "css": {
+        "title": "Appearance, Fonts & Themes",
+        "description": "Customize fonts, preset themes, and CSS"
+      },
+      "storage": {
+        "title": "Storage & Cache",
+        "description": "Inspect sizes, clear browser media or cache"
+      },
+      "notifications": {
+        "title": "Notification History",
+        "description": "View and search desktop alert logs"
+      },
+      "advanced": {
+        "title": "Advanced Settings",
+        "description": "Desktop enhancements & window behavior"
+      }
+    }
+  },
+  "general": {
+    "title": "General Settings",
+    "description": "Configure global behavior, system tray preferences, and hardware acceleration.",
+    "language": {
+      "label": "Language",
+      "description": "Choose the display language for WAllie interface and dialogs",
+      "systemDefault": "System Default",
+      "restartHint": "Restart WAllie to apply the new language to built-in extensions and system dialogs.",
+      "restartNow": "Restart Now"
+    },
+    "closeToTray": {
+      "label": "Close to System Tray",
+      "description": "Keep app running in background tray icon mode on close"
+    },
+    "startMinimized": {
+      "label": "Start Minimized",
+      "description": "Start application minimized to the system tray on launch"
+    },
+    "hardwareAcceleration": {
+      "label": "Hardware Acceleration",
+      "description": "Use GPU acceleration (requires restart to apply)"
+    },
+    "theme": {
+      "label": "Application Theme",
+      "description": "Choose between system auto-detection, light mode, or dark mode",
+      "system": "Follow System (Auto)",
+      "light": "Light Mode",
+      "dark": "Dark Mode"
+    },
+    "appScale": {
+      "label": "App Scale (UI Zoom)",
+      "description": "Scale WAllie UI and default zoom level for WhatsApp viewports",
+      "defaultOption": "100% (Default)",
+      "customOption": "Custom...",
+      "resetTitle": "Reset App Scale to 100%",
+      "resetBtn": "Reset (100%)",
+      "customLabel": "Custom Percentage (%):"
+    },
+    "ctrlScrollZoom": {
+      "label": "Ctrl + Scroll to Zoom Scale",
+      "description": "Use Ctrl + Mouse Wheel to change the app and view zoom scale (touchpad pinch-to-zoom is preserved)"
+    },
+    "responsiveLayout": {
+      "label": "Responsive Layout (Portrait Mode)",
+      "badge": "Extension",
+      "description": "Adaptive single-pane layout for narrow or portrait windows and chat header back navigation",
+      "configureTitle": "Configure Responsive Layout options in extension popup",
+      "configureBtn": "Configure..."
+    },
+    "notifications": {
+      "sectionTitle": "Desktop Notifications",
+      "sectionDesc": "Configure desktop alert behavior, inline replies, and dismissal duration.",
+      "inlineReply": {
+        "label": "Inline Reply Notifications (KDE / Freedesktop)",
+        "description": "Allow replying directly from notification popups when supported by your desktop environment",
+        "ariaLabel": "Inline Reply Notifications"
+      },
+      "coalesce": {
+        "label": "Merge identical notifications from multiple accounts",
+        "description": "Combine duplicate notifications received across multiple accounts for the same chat and message into a single alert with all account badges",
+        "openChatLabel": "\"Open Chat\" behavior",
+        "openChatAll": "Open in all accounts (default)",
+        "openChatFocused": "Open in only focused/first-in-list account",
+        "openChatDisabled": "Disable Button",
+        "inlineReplyLabel": "In-line reply behavior",
+        "inlineReplyDisabled": "Disable reply box (default)",
+        "inlineReplyFocused": "Reply from focused/first-in-list account"
+      },
+      "dismissal": {
+        "label": "Notification Dismissal Time",
+        "description": "Duration desktop alerts remain on screen before closing automatically",
+        "systemDefault": "System Default",
+        "sec5": "5 seconds",
+        "sec10": "10 seconds (Default)",
+        "sec20": "20 seconds",
+        "never": "Never auto-dismiss (Persistent)",
+        "custom": "Custom...",
+        "resetTitle": "Reset notification dismissal timeout to 10 seconds",
+        "resetBtn": "Reset (10s)",
+        "customLabel": "Custom Duration (seconds, 0 for never):"
+      }
+    },
+    "history": {
+      "sectionTitle": "Notification History",
+      "sectionDesc": "Record desktop notifications, message edits, and deletions locally with automated retention.",
+      "enableLogging": {
+        "label": "Enable Notification Logging",
+        "description": "Log desktop notifications, message edits, and deletions to history (stored unencrypted, disabled by default)"
+      },
+      "retention": {
+        "label": "Notification History Retention",
+        "description": "Automatically prunes notification history older than the selected retention period",
+        "d7": "7 days",
+        "d30": "30 days (Default)",
+        "d90": "90 days (3 months)",
+        "d180": "180 days (6 months)",
+        "d365": "365 days (1 year)",
+        "forever": "Keep forever (Unlimited)",
+        "custom": "Custom...",
+        "resetTitle": "Reset notification retention to 30 days",
+        "resetBtn": "Reset (30d)",
+        "customLabel": "Custom Retention (days, 0 for forever):"
+      }
+    },
+    "externalLinks": {
+      "sectionTitle": "External Links & Security",
+      "sectionDesc": "Configure safety prompts and trusted domains for opening external links.",
+      "warnLabel": "Warn Before Opening External Links",
+      "warnDesc": "Show system prompt before visiting untrusted links. When disabled, links open with a toast notification.",
+      "defaultAccountLabel": "Default Account for WhatsApp Links",
+      "defaultAccountDesc": "Select which account automatically opens when clicking external whatsapp:// links",
+      "askEverytime": "Ask Everytime",
+      "trustedTitle": "Trusted Domains",
+      "domainCount_one": "{{count}} domain",
+      "domainCount_other": "{{count}} domains",
+      "searchPlaceholder": "Search or add domain e.g. youtube.com...",
+      "addBtn": "Add",
+      "removeTitle": "Remove {{domain}} from trusted list",
+      "noMatches": "No domains match \"{{query}}\"",
+      "noDomains": "No trusted domains configured.",
+      "showingRange": "Showing {{from}}-{{to}} of {{total}}"
+    },
+    "toolbar": {
+      "sectionTitle": "Customize Toolbar",
+      "sectionDesc": "Show or hide action buttons in the top toolbar (settings button is always shown).",
+      "refreshLabel": "Refresh Button",
+      "refreshDesc": "Show refresh icon to reload the active WhatsApp Web view",
+      "devToolsLabel": "Developer Tools Button",
+      "devToolsDesc": "Show code icon in the titlebar to toggle developer tools",
+      "historyLabel": "Notification History Button",
+      "historyDesc": "Show bell icon in the titlebar to open notification history",
+      "pinsLabel": "Pinned Extension Shortcuts",
+      "pinsDesc": "Configure which extension icons appear directly on the titlebar",
+      "pinsTitle": "Open Extensions page to manage titlebar pins",
+      "pinsBtn": "Configure in Extensions..."
+    }
+  },
+  "accounts": {
+    "title": "Manage Accounts",
+    "addAccountBtn": "Add Account",
+    "addAccountTitle": "Add New Account",
+    "description": "Set custom names and emojis, configure startup preloading, delete accounts, or jump to profile-specific settings.",
+    "defaultLinkTitle": "Default Account for External Links",
+    "defaultLinkDesc": "Choose which account automatically opens when clicking external whatsapp:// or chat links.",
+    "askEverytime": "Ask Everytime",
+    "namePlaceholder": "Account Name",
+    "emojiLabel": "Emoji:",
+    "emojiPlaceholder": "Emoji",
+    "actionsLabel": "Actions:",
+    "cannotDeleteLast": "Cannot delete the last remaining account",
+    "deleteAccount": "Delete Account",
+    "storageUsage": "Storage Usage",
+    "browserPermissions": "Browser Permissions",
+    "chromeExtensions": "Chrome Extensions",
+    "customCssTheme": "Custom CSS / Theme",
+    "notificationHistory": "Notification History",
+    "loadOnLaunch": "Load account on launch"
+  },
+  "preload": {
+    "title": "Accounts to load on launch",
+    "description": "Select which WhatsApp accounts should preload in the background when the application starts. Preloading allows you to receive instant notifications without opening each account manually.",
+    "noAccounts": "No accounts added yet.",
+    "toggleAria": "Preload {{name}} on launch"
+  },
+  "permissions": {
+    "title": "Browser permissions",
+    "description": "Configure web feature permissions for each account. Disabling unused permissions prevents scripts from accessing sensitive resources.",
+    "targetAccount": "Target Account:",
+    "notifications": {
+      "label": "Push Notifications",
+      "desc": "Allow WhatsApp to show desktop notifications",
+      "aria": "Toggle push notifications"
+    },
+    "camera": {
+      "label": "Camera Access",
+      "desc": "Allow video capture for video calls",
+      "aria": "Toggle camera access"
+    },
+    "mic": {
+      "label": "Microphone Access",
+      "desc": "Allow audio capture for voice calls",
+      "aria": "Toggle microphone access"
+    },
+    "geolocation": {
+      "label": "Geolocation Access",
+      "desc": "Allow sharing current location inside chats",
+      "aria": "Toggle geolocation access"
+    },
+    "clipboard": {
+      "label": "Clipboard Access (Read)",
+      "desc": "Allow pages to read text and files from your system clipboard",
+      "aria": "Toggle clipboard access"
+    },
+    "reloadNote": "* Toggling browser permissions reloads the account webview to apply changes."
+  },
+  "downloads": {
+    "title": "Download Manager",
+    "description": "Configure default save destinations, prompt preferences, and smart file click actions for WhatsApp attachments.",
+    "defaultSystemDownloads": "Default System Downloads",
+    "locationSet": "Downloads location set to {{path}}",
+    "locationReset": "Downloads location reset to default system folder.",
+    "defaultLocationTitle": "Default Download Location",
+    "changeFolder": "Change Folder...",
+    "openInFileManager": "Open in File Manager",
+    "resetTitle": "Reset to default system Downloads folder",
+    "preferencesTitle": "Download Preferences",
+    "askEveryTimeLabel": "Ask where to save each file before downloading",
+    "askEveryTimeDesc": "Always show a \"Save As\" dialog to choose custom filename and destination. (Message context menu \"Download\" always prompts Save As).",
+    "notifLabel": "Show desktop notification when download completes",
+    "notifDesc": "Displays a system alert upon successful download. Clicking the alert opens the file.",
+    "secondClickTitle": "Action on Second Click of a File",
+    "secondClickDesc": "When a file's download button has disappeared after downloading, clicking the file again will trigger this action:",
+    "recommended": "Recommended",
+    "options": {
+      "open": {
+        "title": "Open file in default app",
+        "description": "Directly launches the downloaded file using your system viewer without re-downloading."
+      },
+      "showInFolder": {
+        "title": "Show in folder",
+        "description": "Highlights and reveals the downloaded file inside your file manager."
+      },
+      "saveAs": {
+        "title": "Always show Save As dialog",
+        "description": "Prompts you with a save dialog to select where to store the copy."
+      },
+      "download": {
+        "title": "Download again",
+        "description": "Standard browser behavior: re-downloads the file into your downloads folder."
+      }
+    }
+  },
+  "extensions": {
+    "title": "Chrome Extensions",
+    "description": "Manage helper extensions, load unpacked directories, or install directly from the Chrome Web Store.",
+    "targetAccount": "Target Account:",
+    "titlebarButton": "Titlebar Button",
+    "titlebarButtonTitle": "Show extensions puzzle menu in titlebar when unpinned extensions are present for this account",
+    "titlebarButtonAria": "Show extensions titlebar button",
+    "devMode": "Developer Mode",
+    "devModeTitle": "Enable developer mode for loading local extensions",
+    "autoUpdate": "Auto-update",
+    "autoUpdateTitle": "Automatically check for and update Web Store extensions",
+    "loadUnpacked": "Load Unpacked...",
+    "loadUnpackedTitle": "Import Local Extension (Folder, ZIP, or CRX)",
+    "unpackedFolder": "Unpacked Folder...",
+    "archiveFile": "ZIP / CRX File...",
+    "webstoreTitle": "Chrome Web Store",
+    "checkUpdatesTitle": "Check for Web Store extension updates",
+    "checkingUpdates": "Checking Updates...",
+    "checkUpdates": "Check Updates",
+    "browseWebstore": "Browse Web Store...",
+    "updatedMsg_one": "Updated {{count}} extension: {{list}}",
+    "updatedMsg_other": "Updated {{count}} extensions: {{list}}",
+    "allUpToDate": "All Web Store extensions are up to date.",
+    "checkUpdatesFailed": "Failed to check for extension updates.",
+    "webstorePlaceholder": "Paste Web Store URL or 32-character Extension ID...",
+    "noExtensionsTitle": "No Extensions Loaded",
+    "noExtensionsDesc": "Import unpacked directories, ZIP archives, or CRX packages to run helper extensions in this session.",
+    "badgeBuiltIn": "Built-in",
+    "badgeWebStore": "Web Store",
+    "badgeDeveloper": "Developer",
+    "disableExtTitle": "Disable extension",
+    "enableExtTitle": "Enable extension",
+    "enableAria": "Enable {{name}}",
+    "noDescription": "No description provided.",
+    "idLabel": "ID:",
+    "copyIdTitle": "Click to copy Extension ID",
+    "pathLabel": "Path: {{path}}",
+    "enableToPin": "Enable extension to pin to titlebar",
+    "pinnedTitle": "Pinned to titlebar (click to unpin)",
+    "pinTitle": "Pin to titlebar",
+    "unpinAria": "Unpin from titlebar",
+    "pinAria": "Pin to titlebar",
+    "pinnedLabel": "Pinned to Titlebar",
+    "pinLabel": "Pin to Titlebar",
+    "optionsTitle": "Open extension popup options",
+    "options": "Options",
+    "uninstallTitle": "Uninstall extension",
+    "uninstallAria": "Uninstall {{name}}",
+    "uninstall": "Uninstall"
+  },
+  "storage": {
+    "title": "Storage & Cache",
+    "description": "Inspect disk usage, clear application caches, or remove local storage data.",
+    "targetAccount": "Target Account:",
+    "calculating": "Calculating storage sizes...",
+    "breakdown": "Storage Breakdown",
+    "total": "Total:",
+    "used": "Used",
+    "items": {
+      "cache": {
+        "label": "HTTP Cache",
+        "desc": "Temporary browser cache assets"
+      },
+      "indexedDb": {
+        "label": "IndexedDB",
+        "desc": "Message database and media blobs"
+      },
+      "localStorage": {
+        "label": "Local Storage",
+        "desc": "Account credentials & session tokens"
+      },
+      "cookies": {
+        "label": "Cookies",
+        "desc": "Authentication state databases"
+      }
+    },
+    "actionsTitle": "Management Actions",
+    "clearCacheTitle": "Clear Cache",
+    "clearCacheDesc": "Wipes temporary asset cache. Safe to do anytime.",
+    "clearMediaTitle": "Clear Media & Databases",
+    "clearMediaDesc": "Wipes local chat history, databases & media cache. This will log you out of this account.",
+    "clearMediaBtn": "Clear Media"
+  },
+  "notifications": {
+    "intro": "Browse, filter, search, export, or prune logs of desktop notifications, message edits, and deletions. <1>Stored unencrypted!</1>",
+    "retentionLabel": "Retention:",
+    "loggingLabel": "Logging:",
+    "configure": "Configure",
+    "disabledBanner": "Notification logging is currently disabled. Go to the <1>General settings page</1> to enable it.",
+    "enableLogging": "Enable Logging",
+    "searchPlaceholder": "Search title or body...",
+    "filterAccountAria": "Filter notifications by account",
+    "allAccounts": "All Accounts",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "all": "All",
+    "past7Days": "Past 7 Days",
+    "previousDay": "Previous Day",
+    "nextDay": "Next Day",
+    "exportTitle": "Export notification history as JSON",
+    "clearRangeBtn": "Clear...",
+    "clearPanelTitle": "Clear Notification History",
+    "last24h": "Last 24 Hours",
+    "last7d": "Last 7 Days",
+    "lastMonth": "Last Month",
+    "older7d": "Older than 7 Days",
+    "older30d": "Older than 30 Days",
+    "allTime": "All Time",
+    "customRange": "Custom Range",
+    "customDateRangeOpt": "Custom Date Range (From - To)",
+    "singleDayOpt": "Single Specific Day",
+    "fromDate": "From Date",
+    "toDate": "To Date",
+    "selectDay": "Select Day to Clear",
+    "logsMatchingRange": "Logs matching range:",
+    "countOf": "{{count}} of {{total}}",
+    "confirmClear": "Confirm Clear ({{count}})",
+    "daysRange": "Days {{range}} of {{total}}",
+    "prev": "Prev",
+    "next": "Next",
+    "paginateDays": "Paginate Days",
+    "showAllDays": "Show All Days",
+    "noLogsTitle": "No Notification Logs",
+    "noLogsFiltered": "No logs match your selected filter",
+    "noLogsEmpty": "Desktop alerts are logged here",
+    "logCount_one": "{{count}} log",
+    "logCount_other": "{{count}} logs",
+    "unknownSender": "Unknown",
+    "systemNotification": "System Notification",
+    "genericNotification": "Notification",
+    "editedTitle": "Edited message",
+    "edited": "Edited",
+    "showMore_one": "Show {{count}} more log for {{date}}",
+    "showMore_other": "Show {{count}} more logs for {{date}}",
+    "retention": {
+      "default30d": "30d (Default)",
+      "forever": "Forever",
+      "days": "{{days}}d",
+      "oneYear": "1 year"
+    }
+  },
+  "theme": {
+    "title": "Appearance, Fonts & Wallpaper",
+    "description": "Customize typography, wallpapers, and custom CSS per account.",
+    "appThemeTitle": "Application Theme",
+    "appThemeDesc": "Choose light mode, dark mode, or follow your operating system theme.",
+    "followSystem": "Follow System",
+    "autoDetect": "Auto detect",
+    "lightMode": "Light Mode",
+    "appWideBright": "App-wide bright",
+    "darkMode": "Dark Mode",
+    "appWideDark": "App-wide dark",
+    "perAccountNote": "Per-account dark/light mode can also be customized independently in WhatsApp Web settings (Settings > Chats > Theme).",
+    "targetAccount": "Target Account",
+    "targetAccountDesc": "Settings below apply to this account",
+    "typographyTitle": "Chat Typography",
+    "followSystemFont": "Follow System Desktop Font",
+    "followSystemFontDesc": "Apply native desktop UI font ({{name}}{{variable}}){{mono}}",
+    "variableSuffix": " - Variable",
+    "monoSuffix": " & monospace font ({{name}})",
+    "nonVariableSystemNote": "<0>Note:</0> System desktop {{fonts}} may not be variable-width. WhatsApp Web uses custom font weights (like 545 for buttons and tabs), which may not render at their intended intermediate weight.",
+    "nonVariableFontNote": "<0>Note:</0> \"{{font}}\" is not a variable-width system font. Custom weights (like WhatsApp's 545 button weight) may not render properly.",
+    "fetchFromGoogle": "Fetch {{fonts}} from Google Fonts instead {{status}}",
+    "checking": "(checking...)",
+    "variableHint": "(to get variable weight file if available)",
+    "gfontActive": "Google Fonts version active.",
+    "gfontUnavailable": "Fonts are not available on Google Fonts.",
+    "gfontSingleUnavailable": "\"{{font}}\" is not available on Google Fonts.",
+    "gfontConnectFailed": "Failed to connect to Google Fonts.",
+    "gfontVariableLoaded": "Using variable-weight version from Google Fonts",
+    "gfontDiscreteLoaded": "Loaded from Google Fonts (discrete weights).",
+    "systemVariableDetected": "Your desktop fonts are variable-width fonts. Custom 545 weight supported.",
+    "singleVariableDetected": "Variable-width system font detected. Custom 545 weight supported.",
+    "fontNotFound": "Font \"{{font}}\" does not exist on your system or Google Fonts.",
+    "fontCheckFailed": "Unable to check online font for \"{{font}}\". Check your internet connection.",
+    "activeFont": "Active: {{font}}",
+    "clearFont": "Clear font",
+    "primaryFontLabel": "Primary Chat Font",
+    "primaryFontSublabel": "Type to search system fonts or enter any Google Font",
+    "primaryFontPlaceholder": "Search system fonts or type Google Font (e.g. Poppins, Outfit, Inter)...",
+    "defaultWhatsAppFont": "WhatsApp Default Font",
+    "monoFontLabel": "Monospace Font (Code Blocks)",
+    "monoFontSublabel": "Used for formatted code snippets and monospace text",
+    "monoFontPlaceholder": "Search monospace fonts or type Google Font (e.g. JetBrains Mono, Fira Code)...",
+    "defaultMonoFont": "Default Monospace Font",
+    "previewTitle": "Conversation Preview",
+    "defaultCode": "Default Code",
+    "previewOutgoing": "Hey! How does the new chat typography look?",
+    "previewIncoming": "Looks clean! Here is a code block test:",
+    "weightSlider": "Weight Slider:",
+    "sampleText": "Sample text at weight {{weight}}: The quick brown fox jumps over the lazy dog.",
+    "joinCommunityBtn": "Join community ({{weight}})",
+    "wallpaperTitle": "Chat Pane Wallpaper",
+    "wallpaperBadge": "Extension",
+    "wallpaperSubTitle": "Custom Wallpaper & Darkening",
+    "wallpaperDesc": "Custom chat pane wallpaper, opacity overlay, and display fitting are configured per-account in WAllie - REsponsive.",
+    "configureWallpaperTitle": "Configure Wallpaper in extension options",
+    "configureBtn": "Configure...",
+    "presetThemes": "Preset Themes",
+    "defaultTheme": "Default Theme",
+    "oledDark": "OLED Dark",
+    "compactUi": "Compact UI",
+    "customCssTitle": "Custom CSS Stylesheet",
+    "customCssDesc": "Paste raw CSS overrides or import community stylesheets (e.g. Catppuccin)",
+    "importCss": "Import .css",
+    "customCssPlaceholder": "/* Type or paste custom CSS rules here. Injected instantly without page reload. */"
+  },
+  "advanced": {
+    "title": "Advanced Settings",
+    "description": "Configure experimental desktop engine capabilities, network behavior, and client-side hooks.",
+    "linkPreviewTitle": "Standalone Desktop Link Previews",
+    "extensionBadge": "Extension",
+    "linkPreviewDesc": "Scrapes OpenGraph metadata and renders rich link cards locally on your Linux desktop without relying on phone requests or timing out when your device is offline.",
+    "configureLinkPreviewTitle": "Configure Link Previews in extension options",
+    "configureBtn": "Configure...",
+    "unblockMinSizeTitle": "Unblock Minimum Window Size",
+    "unrestrictedSize": "Unrestricted Size",
+    "enforcedSize": "Enforced (480×540)",
+    "unblockMinSizeDesc": "Allows shrinking the application window below the standard 480×540px limit. Useful for tiling window managers (i3, Sway, bspwm) or narrow portrait screens. When disabled, undersized windows automatically expand to 480×540px to recover from layout softlocks.",
+    "unblockMinSizeAria": "Toggle unblock minimum window size",
+    "specBaseline": "Baseline Limit: 480 × 540 px",
+    "specRecovery": "Automatic Softlock Recovery",
+    "specWmHints": "Live WM Hints Sync",
+    "recoveryTitle": "Window Geometry Recovery",
+    "recoveryDesc": "Restore window to recommended default dimensions (1100×750px) if your window manager restored a clipped or trapped state.",
+    "resetWindowSizeTitle": "Reset window size to default dimensions",
+    "resetting": "Resetting...",
+    "resetWindowSizeBtn": "Reset Window Size",
+    "sizeReset": "Size reset",
+    "sizeResetFailed": "Failed to reset"
+  }
+}

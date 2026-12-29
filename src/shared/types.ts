@@ -123,9 +123,12 @@ export const DEFAULT_MIN_WINDOW_HEIGHT = 540;
 export type MultiAccountOpenChatBehavior = 'all' | 'focused' | 'disabled';
 export type MultiAccountInlineReplyBehavior = 'disabled' | 'focused';
 
+export type { LocaleInfo, PreloadStrings, SandboxStrings, LanguageMetadata } from './i18n/languages';
+
 export interface GlobalSettings {
   closeToTray: boolean;
   hardwareAcceleration: boolean;
+  language?: string;
   appScale?: number;
   ctrlScrollZoomEnabled?: boolean;
   themeMode?: 'system' | 'light' | 'dark';

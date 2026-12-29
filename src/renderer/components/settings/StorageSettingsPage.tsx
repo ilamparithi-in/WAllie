@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Database } from 'lucide-react';
 import type { AccountInfo } from '../../../preload';
 import { SettingsSelect } from './common';
@@ -29,6 +30,7 @@ export const StorageSettingsPage: React.FC<StorageSettingsPageProps> = ({
   isClearing,
   handleClearStorage,
 }) => {
+  const { t } = useTranslation(['settings']);
   const [isAnimated, setIsAnimated] = useState(false);
 
   useEffect(() => {
@@ -45,31 +47,31 @@ export const StorageSettingsPage: React.FC<StorageSettingsPageProps> = ({
   const items = [
     {
       key: 'cache',
-      label: 'HTTP Cache',
+      label: t('settings:storage.items.cache.label'),
       value: storageSizes?.cache || 0,
       color: '#00a884',
-      desc: 'Temporary browser cache assets',
+      desc: t('settings:storage.items.cache.desc'),
     },
     {
       key: 'indexedDb',
-      label: 'IndexedDB',
+      label: t('settings:storage.items.indexedDb.label'),
       value: storageSizes?.indexedDb || 0,
       color: '#34b7f1',
-      desc: 'Message database and media blobs',
+      desc: t('settings:storage.items.indexedDb.desc'),
     },
     {
       key: 'localStorage',
-      label: 'Local Storage',
+      label: t('settings:storage.items.localStorage.label'),
       value: storageSizes?.localStorage || 0,
       color: '#a855f7',
-      desc: 'Account credentials & session tokens',
+      desc: t('settings:storage.items.localStorage.desc'),
     },
     {
       key: 'cookies',
-      label: 'Cookies',
+      label: t('settings:storage.items.cookies.label'),
       value: storageSizes?.cookies || 0,
       color: '#f59e0b',
-      desc: 'Authentication state databases',
+      desc: t('settings:storage.items.cookies.desc'),
     },
   ];
 
@@ -100,16 +102,16 @@ export const StorageSettingsPage: React.FC<StorageSettingsPageProps> = ({
       <div className="flex-shrink-0">
         <h3 className="text-sm font-semibold text-[#e9edef] border-b border-[#222d34] pb-2 flex items-center gap-1.5">
           <Database className="w-4 h-4 text-[#00a884]" />
-          <span>Storage & Cache</span>
+          <span>{t('settings:storage.title')}</span>
         </h3>
         <p className="text-[11px] text-[#8696a0] mt-2 mb-3 leading-relaxed">
-          Inspect disk usage, clear application caches, or remove local storage data.
+          {t('settings:storage.description')}
         </p>
       </div>
 
       {/* Unified Account Selector Banner */}
       <div className="flex items-center justify-between p-3 bg-[#182229] border border-[#222d34] rounded-lg mb-4 flex-shrink-0">
-        <span className="font-semibold text-xs text-[#e9edef]">Target Account:</span>
+        <span className="font-semibold text-xs text-[#e9edef]">{t('settings:storage.targetAccount')}</span>
         <SettingsSelect
           value={selectedAccountId}
           onChange={(val) => setSelectedAccountId(val)}
@@ -117,25 +119,25 @@ export const StorageSettingsPage: React.FC<StorageSettingsPageProps> = ({
             value: acc.id,
             label: `${acc.emoji ? `${acc.emoji} ` : ''}${acc.name}`,
           }))}
-          ariaLabel="Target Account"
+          ariaLabel={t('settings:storage.targetAccount')}
         />
       </div>
 
       {isLoadingStorage ? (
         <div className="flex-1 flex flex-col items-center justify-center text-center text-[#8696a0] py-12 gap-2">
           <div className="w-6 h-6 rounded-full border-2 border-[#00a884] border-t-transparent animate-spin" />
-          <span>Calculating storage sizes...</span>
+          <span>{t('settings:storage.calculating')}</span>
         </div>
       ) : (
-        <div className="flex-grow overflow-y-auto space-y-4 pr-1">
+        <div className="flex-grow overflow-y-auto space-y-4 pe-1">
           {/* Storage Breakdown Pie / Donut Chart Card */}
           <div className="p-3.5 bg-[#182229] border border-[#222d34] rounded-lg flex flex-col gap-3">
             <div className="flex items-center justify-between border-b border-[#222d34]/60 pb-2">
               <span className="text-[11px] font-semibold text-[#e9edef] uppercase tracking-wider">
-                Storage Breakdown
+                {t('settings:storage.breakdown')}
               </span>
               <span className="text-[10px] text-[#8696a0]">
-                Total: <span className="text-[#00a884] font-bold">{formatBytes(totalBytes)}</span>
+                {t('settings:storage.total')} <span className="text-[#00a884] font-bold">{formatBytes(totalBytes)}</span>
               </span>
             </div>
 
@@ -200,7 +202,7 @@ export const StorageSettingsPage: React.FC<StorageSettingsPageProps> = ({
                     transform: isAnimated ? 'scale(1)' : 'scale(0.85)',
                   }}
                 >
-                  <span className="text-[9px] text-[#8696a0] font-medium leading-none mb-0.5">Used</span>
+                  <span className="text-[9px] text-[#8696a0] font-medium leading-none mb-0.5">{t('settings:storage.used')}</span>
                   <span className="text-[11px] font-bold text-[#e9edef] leading-tight truncate max-w-[65px]">
                     {formatBytes(totalBytes)}
                   </span>
@@ -228,7 +230,7 @@ export const StorageSettingsPage: React.FC<StorageSettingsPageProps> = ({
                         />
                         <span className="font-semibold text-[#e9edef] truncate">{item.label}</span>
                       </div>
-                      <div className="flex items-center gap-1.5 flex-shrink-0 ml-2">
+                      <div className="flex items-center gap-1.5 flex-shrink-0 ms-2">
                         <span className="text-[#8696a0] text-[9px]">
                           {totalBytes > 0 ? `${item.percentage}%` : '0%'}
                         </span>
@@ -237,7 +239,7 @@ export const StorageSettingsPage: React.FC<StorageSettingsPageProps> = ({
                         </span>
                       </div>
                     </div>
-                    <div className="text-[9px] text-[#8696a0] pl-4 truncate mt-0.5">
+                    <div className="text-[9px] text-[#8696a0] ps-4 truncate mt-0.5">
                       {item.desc}
                     </div>
                   </div>
@@ -248,34 +250,34 @@ export const StorageSettingsPage: React.FC<StorageSettingsPageProps> = ({
 
           {/* Actions */}
           <div className="p-3 bg-[#202c33]/40 border border-[#222d34] rounded-lg space-y-3">
-            <div className="font-semibold text-xs text-[#e9edef]">Management Actions</div>
+            <div className="font-semibold text-xs text-[#e9edef]">{t('settings:storage.actionsTitle')}</div>
             
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between p-2 rounded bg-[#182229] border border-[#222d34]">
-                <div className="pr-4 min-w-0 flex-1">
-                  <div className="font-semibold text-xs text-[#e9edef]">Clear Cache</div>
-                  <div className="text-[10px] text-[#8696a0] mt-0.5 break-words">Wipes temporary asset cache. Safe to do anytime.</div>
+                <div className="pe-4 min-w-0 flex-1">
+                  <div className="font-semibold text-xs text-[#e9edef]">{t('settings:storage.clearCacheTitle')}</div>
+                  <div className="text-[10px] text-[#8696a0] mt-0.5 break-words">{t('settings:storage.clearCacheDesc')}</div>
                 </div>
                 <button
                   disabled={isClearing}
                   onClick={() => handleClearStorage('cache')}
                   className="px-3 py-1.5 bg-[#202c33] border border-[#374248] text-[#e9edef] hover:bg-[#2a3942] hover:text-[#00a884] disabled:opacity-50 font-bold rounded transition-colors text-[11px] whitespace-nowrap"
                 >
-                  Clear Cache
+                  {t('settings:storage.clearCacheTitle')}
                 </button>
               </div>
 
               <div className="flex items-center justify-between p-2 rounded bg-[#182229] border border-[#222d34]">
-                <div className="pr-4 min-w-0 flex-1">
-                  <div className="font-semibold text-xs text-[#e9edef]">Clear Media & Databases</div>
-                  <div className="text-[10px] text-[#ea4335] mt-0.5 break-words">Wipes local chat history, databases & media cache. This will log you out of this account.</div>
+                <div className="pe-4 min-w-0 flex-1">
+                  <div className="font-semibold text-xs text-[#e9edef]">{t('settings:storage.clearMediaTitle')}</div>
+                  <div className="text-[10px] text-[#ea4335] mt-0.5 break-words">{t('settings:storage.clearMediaDesc')}</div>
                 </div>
                 <button
                   disabled={isClearing}
                   onClick={() => handleClearStorage('media')}
                   className="px-3 py-1.5 bg-[#ea4335]/10 border border-[#ea4335]/30 text-[#ea4335] hover:bg-[#ea4335]/25 disabled:opacity-50 font-bold rounded transition-colors text-[11px] whitespace-nowrap"
                 >
-                  Clear Media
+                  {t('settings:storage.clearMediaBtn')}
                 </button>
               </div>
             </div>

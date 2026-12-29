@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Titlebar } from './components/Titlebar';
 import { SettingsModal } from './components/SettingsModal';
 import { DownloadsTracker } from './components/DownloadsTracker';
@@ -16,6 +17,7 @@ import type { ToastAction } from '../shared/types';
 import type { SettingsPageType } from './types';
 
 export const App: React.FC = () => {
+  const { t } = useTranslation(['dialogs', 'common']);
   // Domain hooks
   const {
     isActiveAccountLoaded,
@@ -196,9 +198,9 @@ export const App: React.FC = () => {
         if (targetAcc) {
           const res = await window.electronAPI.handleProtocolUrl(targetAcc.id, url);
           if (res && res.success) {
-            showToast(`Opening link in ${targetAcc.name}...`, url);
+            showToast(t('dialogs:toast.openingLink', { name: targetAcc.name }), url);
           } else if (res && res.cancelled) {
-            showToast('Opening link cancelled', url);
+            showToast(t('dialogs:toast.openingLinkCancelled'), url);
             window.electronAPI?.openProtocolPromptWindow?.(url);
           }
           return;
@@ -230,7 +232,7 @@ export const App: React.FC = () => {
     return (
       <div className="h-screen w-screen flex flex-col items-center justify-center bg-[#111b21] text-[#8696a0] text-sm gap-2 font-sans select-none">
         <div className="w-8 h-8 rounded-full border-2 border-[#00a884] border-t-transparent animate-spin" />
-        <span>Loading configurations...</span>
+        <span>{t('dialogs:app.loadingConfig')}</span>
       </div>
     );
   }
@@ -250,7 +252,7 @@ export const App: React.FC = () => {
       )}
 
       {/* Main Container Area: The Electron WebContentsView will overlay this area below the titlebar */}
-      <main className={`flex-1 w-full relative bg-[#111b21] transition-[padding] duration-300 ${isSettingsOpen ? 'pr-[450px]' : ''}`}>
+      <main className={`flex-1 w-full relative bg-[#111b21] transition-[padding] duration-300 ${isSettingsOpen ? 'pe-[450px]' : ''}`}>
         {activeAccountError ? (
           <BrowserErrorView
             error={activeAccountError}
@@ -263,10 +265,10 @@ export const App: React.FC = () => {
             {isDisclaimerAccepted ? (
               <>
                 <div className="w-8 h-8 rounded-full border-2 border-[#00a884] border-t-transparent animate-spin" />
-                <span>{isAccountLoading ? 'Reconnecting to WhatsApp Web...' : 'Connecting to WhatsApp Web...'}</span>
+                <span>{isAccountLoading ? t('dialogs:app.reconnecting') : t('dialogs:app.connecting')}</span>
               </>
             ) : (
-              <span>Please review and accept the legal disclaimer to proceed.</span>
+              <span>{t('dialogs:app.acceptDisclaimerPrompt')}</span>
             )}
           </div>
         ) : null}

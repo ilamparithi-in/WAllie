@@ -9,6 +9,7 @@ import { saveAccounts, saveSettings } from './config';
 import { TITLEBAR_HEIGHT, MACOS_TRAFFIC_LIGHT_POSITION } from '../shared/constants';
 import { DEFAULT_MIN_WINDOW_WIDTH, DEFAULT_MIN_WINDOW_HEIGHT } from '../shared/types';
 import { loadWindowState, saveWindowStateImmediate, debouncedSaveWindowState } from './windowState';
+import { mt } from './i18n';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -412,15 +413,13 @@ export function createMainWindow() {
   });
 }
 
-export function createTray() {
-  const icon = getAppIcon({ width: 16, height: 16 });
-
-  state.tray = new Tray(icon);
-  state.tray.setToolTip('WAllie');
+export function updateTrayMenu() {
+  if (!state.tray) return;
+  state.tray.setToolTip(mt('main:tray.tooltip'));
 
   const contextMenu = Menu.buildFromTemplate([
     {
-      label: 'Show WhatsApp',
+      label: mt('main:tray.showWhatsApp'),
       click: () => {
         state.mainWindow?.show();
         state.mainWindow?.focus();
@@ -428,7 +427,7 @@ export function createTray() {
     },
     { type: 'separator' },
     {
-      label: 'Quit',
+      label: mt('main:tray.quit'),
       click: () => {
         (app as any).isQuitting = true;
         state.isQuitting = true;
@@ -438,6 +437,13 @@ export function createTray() {
   ]);
 
   state.tray.setContextMenu(contextMenu);
+}
+
+export function createTray() {
+  const icon = getAppIcon({ width: 16, height: 16 });
+
+  state.tray = new Tray(icon);
+  updateTrayMenu();
   state.tray.on('click', () => {
     if (state.mainWindow?.isVisible()) {
       state.mainWindow.hide();
@@ -469,12 +475,15 @@ export async function removeAccountLogic(id: string): Promise<boolean> {
 
   const choice = await dialog.showMessageBox(parentWindow!, {
     type: 'warning',
-    buttons: ['Cancel', 'Remove'],
+    buttons: [
+      mt('main:dialogs.confirmRemoveAccount.cancel'),
+      mt('main:dialogs.confirmRemoveAccount.remove'),
+    ],
     defaultId: 0,
     cancelId: 0,
-    title: 'Confirm Account Removal',
-    message: `Are you sure you want to remove "${account.name}"?`,
-    detail: 'This will log you out, clear all session cache and storage, and delete all imported extensions for this account.',
+    title: mt('main:dialogs.confirmRemoveAccount.title'),
+    message: mt('main:dialogs.confirmRemoveAccount.message', { name: account.name }),
+    detail: mt('main:dialogs.confirmRemoveAccount.detail'),
   });
 
   if (choice.response !== 1) {

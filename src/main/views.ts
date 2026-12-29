@@ -23,6 +23,7 @@ import {
 } from './statusMedia';
 import { prepareExtensionForElectron, syncBuiltinExtensionsForAccount, openExtensionAuxiliaryWindow } from './extensions';
 import { createSandboxWindow } from './sandbox';
+import { mt } from './i18n';
 import { updateActiveViewBounds, applyActiveViewBoundsImmediately } from './window';
 
 export const OLED_THEME_CSS = `
@@ -466,15 +467,15 @@ async function saveStatusMedia(
       const filters: Electron.FileFilter[] = isVideo
         ? [
             { name: 'Videos', extensions: Array.from(new Set([initialExt, 'mp4', 'webm', 'mov'])) },
-            { name: 'All Files', extensions: ['*'] },
+            { name: mt('main:contextMenu.filterAllFiles'), extensions: ['*'] },
           ]
         : [
-            { name: 'Images', extensions: Array.from(new Set([initialExt, 'jpg', 'jpeg', 'png', 'webp', 'gif'])) },
-            { name: 'All Files', extensions: ['*'] },
+            { name: mt('main:contextMenu.filterImages'), extensions: Array.from(new Set([initialExt, 'jpg', 'jpeg', 'png', 'webp', 'gif'])) },
+            { name: mt('main:contextMenu.filterAllFiles'), extensions: ['*'] },
           ];
 
       const dialogOptions: Electron.SaveDialogOptions = {
-        title: `Save Status ${mediaLabel} As...`,
+        title: mt('main:dialogs.saveStatusMediaAs.title', { mediaLabel }),
         defaultPath: path.join(promptDir, suggestedFilename),
         filters,
       };
@@ -731,12 +732,12 @@ export function registerContextMenu(webContents: Electron.WebContents, accountId
     // Status image/video options
     if (statusMedia) {
       const detected = statusMedia;
-      const mediaLabel = detected.mediaType === 'video' ? 'Video' : 'Image';
+      const mediaLabel = detected.mediaType === 'video' ? mt('main:contextMenu.mediaVideo') : mt('main:contextMenu.mediaImage');
       const askEveryTime = downloadManager.shouldAskWhereToSave();
 
       if (!askEveryTime) {
         menuItems.push({
-          label: `Save ${mediaLabel}`,
+          label: mt('main:contextMenu.saveMedia', { mediaLabel }),
           click: () => {
             actionSelected = true;
             void saveStatusMedia(webContents, detected, { forcePrompt: false, accountId });
@@ -745,7 +746,7 @@ export function registerContextMenu(webContents: Electron.WebContents, accountId
       }
 
       menuItems.push({
-        label: `Save ${mediaLabel} As...`,
+        label: mt('main:contextMenu.saveMediaAs', { mediaLabel }),
         click: () => {
           actionSelected = true;
           void saveStatusMedia(webContents, detected, { forcePrompt: true, accountId });
@@ -754,7 +755,7 @@ export function registerContextMenu(webContents: Electron.WebContents, accountId
 
       if (detected.mediaType === 'image' && isImage) {
         menuItems.push({
-          label: 'Copy Image',
+          label: mt('main:contextMenu.copyImage'),
           click: () => {
             webContents.copyImageAt(params.x, params.y);
           },
@@ -763,7 +764,7 @@ export function registerContextMenu(webContents: Electron.WebContents, accountId
     } else if (isImage) {
       // Standard image options
       menuItems.push({
-        label: 'Save Image As...',
+        label: mt('main:dialogs.saveImageAs.title'),
         click: async () => {
           try {
             const win = BrowserWindow.fromWebContents(webContents);
@@ -778,11 +779,11 @@ export function registerContextMenu(webContents: Electron.WebContents, accountId
             }
 
             const options: Electron.SaveDialogOptions = {
-              title: 'Save Image As...',
+              title: mt('main:dialogs.saveImageAs.title'),
               defaultPath: `image_${Date.now()}.${ext}`,
               filters: [
-                { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'] },
-                { name: 'All Files', extensions: ['*'] }
+                { name: mt('main:contextMenu.filterImages'), extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'] },
+                { name: mt('main:contextMenu.filterAllFiles'), extensions: ['*'] }
               ]
             };
 
@@ -815,7 +816,7 @@ export function registerContextMenu(webContents: Electron.WebContents, accountId
       });
 
       menuItems.push({
-        label: 'Copy Image',
+        label: mt('main:contextMenu.copyImage'),
         click: () => {
           webContents.copyImageAt(params.x, params.y);
         }
@@ -823,7 +824,7 @@ export function registerContextMenu(webContents: Electron.WebContents, accountId
 
       if (params.srcURL && !params.srcURL.startsWith('blob:')) {
         menuItems.push({
-          label: 'Copy Image Address',
+          label: mt('main:contextMenu.copyImageAddress'),
           click: () => {
             clipboard.writeText(params.srcURL);
           }
@@ -841,21 +842,21 @@ export function registerContextMenu(webContents: Electron.WebContents, accountId
       const truncatedLink = cleanLink.length <= maxLength ? cleanLink : cleanLink.substring(0, maxLength) + '...';
 
       menuItems.push({
-        label: `Open ${truncatedLink} in browser`,
+        label: mt('main:contextMenu.openLinkInBrowser', { link: truncatedLink }),
         click: () => {
           handleExternalLinkClick(cleanLink);
         },
       });
 
       menuItems.push({
-        label: 'Open in Sandbox',
+        label: mt('main:contextMenu.openInSandbox'),
         click: () => {
           openInSandbox(cleanLink);
         },
       });
 
       menuItems.push({
-        label: 'Copy Link',
+        label: mt('main:contextMenu.copyLink'),
         click: () => {
           clipboard.writeText(cleanLink);
         },
@@ -866,7 +867,7 @@ export function registerContextMenu(webContents: Electron.WebContents, accountId
     if (hasSelection) {
       if (menuItems.length > 0) menuItems.push({ type: 'separator' });
       menuItems.push({
-        label: 'Search in Google',
+        label: mt('main:contextMenu.searchInGoogle'),
         click: () => {
           const query = encodeURIComponent(params.selectionText.trim());
           handleExternalLinkClick(`https://www.google.com/search?q=${query}`);
@@ -878,22 +879,22 @@ export function registerContextMenu(webContents: Electron.WebContents, accountId
     const editItems: Electron.MenuItemConstructorOptions[] = [];
     if (isEditable) {
       editItems.push({
-        label: 'Cut',
+        label: mt('main:contextMenu.cut'),
         role: 'cut',
         enabled: hasSelection,
       });
       editItems.push({
-        label: 'Copy',
+        label: mt('main:contextMenu.copy'),
         role: 'copy',
         enabled: hasSelection,
       });
       editItems.push({
-        label: 'Paste',
+        label: mt('main:contextMenu.paste'),
         role: 'paste',
       });
     } else if (hasSelection) {
       editItems.push({
-        label: 'Copy',
+        label: mt('main:contextMenu.copy'),
         role: 'copy',
       });
     }
@@ -906,7 +907,7 @@ export function registerContextMenu(webContents: Electron.WebContents, accountId
     // Select All
     if (menuItems.length > 0) menuItems.push({ type: 'separator' });
     menuItems.push({
-      label: 'Select All',
+      label: mt('main:contextMenu.selectAll'),
       role: 'selectAll',
     });
 
@@ -935,7 +936,7 @@ export function openInSandbox(urlStr: string): BrowserWindow {
   const targetUrl = getTargetUrlIfLinkShim(urlStr) || urlStr;
   const domain = getDomainFromUrl(targetUrl);
   const sandboxWin = createSandboxWindow(targetUrl);
-  showLinkToast(`Opened link in sandbox: ${domain}`, targetUrl);
+  showLinkToast(mt('main:dialogs.leavingWallie.openedInSandbox', { domain }), targetUrl);
   return sandboxWin;
 }
 
@@ -957,7 +958,7 @@ export function handleExternalLinkClick(urlStr: string): void {
 
   if (!warningEnabled || isTrusted) {
     shell.openExternal(targetUrl).catch((err) => console.error('Failed to open external link:', err));
-    showLinkToast(`Opened link in external browser: ${domain}`, targetUrl);
+    showLinkToast(mt('main:dialogs.leavingWallie.openedInExternal', { domain }), targetUrl);
     return;
   }
 
@@ -965,13 +966,16 @@ export function handleExternalLinkClick(urlStr: string): void {
   const parentWindow = state.mainWindow && !state.mainWindow.isDestroyed() ? state.mainWindow : undefined;
   dialog.showMessageBox(parentWindow!, {
     type: 'warning',
-    buttons: ['Visit Site', 'Cancel'],
+    buttons: [
+      mt('main:dialogs.leavingWallie.visitSite'),
+      mt('main:dialogs.leavingWallie.cancel'),
+    ],
     defaultId: 0,
     cancelId: 1,
-    title: 'Hold on! Leaving WAllie',
-    message: 'You are about to visit an external website:',
+    title: mt('main:dialogs.leavingWallie.title'),
+    message: mt('main:dialogs.leavingWallie.message'),
     detail: targetUrl,
-    checkboxLabel: `Trust ${domain} and do not ask again`,
+    checkboxLabel: mt('main:dialogs.leavingWallie.trustDomain', { domain }),
     checkboxChecked: false,
     noLink: true,
   }).then((result) => {
@@ -987,7 +991,7 @@ export function handleExternalLinkClick(urlStr: string): void {
         }
       }
       shell.openExternal(targetUrl).catch((err) => console.error('Failed to open external link:', err));
-      showLinkToast(`Opened link in external browser: ${domain}`, targetUrl);
+      showLinkToast(mt('main:dialogs.leavingWallie.openedInExternal', { domain }), targetUrl);
     }
   }).catch((err) => console.error('Error showing link warning prompt:', err));
 }
@@ -1117,7 +1121,7 @@ export async function createAccountView(account: Account): Promise<WebContentsVi
         callback({
           video: {
             id: 'screen:0:0',
-            name: 'Entire Screen',
+            name: mt('main:contextMenu.entireScreen'),
           } as any,
           audio: 'loopback',
         });
@@ -1128,7 +1132,7 @@ export async function createAccountView(account: Account): Promise<WebContentsVi
         let selected = false;
         const menu = Menu.buildFromTemplate([
           ...sources.map((source) => ({
-            label: source.name || `Source ${source.id}`,
+            label: source.name || mt('main:contextMenu.sourceItem', { id: source.id }),
             click: () => {
               selected = true;
               callback({ video: source, audio: 'loopback' });
@@ -1136,7 +1140,7 @@ export async function createAccountView(account: Account): Promise<WebContentsVi
           })),
           { type: 'separator' },
           {
-            label: 'Cancel',
+            label: mt('main:contextMenu.cancel'),
             click: () => {
               // Action handled in menu dismiss callback
             },
@@ -1176,13 +1180,13 @@ export async function createAccountView(account: Account): Promise<WebContentsVi
         `[Account ${targetAccount.id}] /stream/video bypassed Service Worker (HTTP ${details.statusCode}); prompting reload.`
       );
       showAppToast(
-        `Video streaming interrupted for "${targetAccount.name}". Reload to restore playback.`,
+        mt('main:contextMenu.streamInterruptedToast', { name: targetAccount.name }),
         undefined,
         false,
         {
           action: {
             type: 'reload-account',
-            label: 'Reload account',
+            label: mt('main:contextMenu.reloadAccount'),
             accountId: targetAccount.id,
           },
           durationMs: 12000,
@@ -1461,12 +1465,15 @@ export async function createAccountView(account: Account): Promise<WebContentsVi
     const parentWindow = state.mainWindow && !state.mainWindow.isDestroyed() ? state.mainWindow : undefined;
     const choice = dialog.showMessageBoxSync(parentWindow!, {
       type: 'question',
-      buttons: ['Reload Page', 'Cancel'],
+      buttons: [
+        mt('main:dialogs.discardChanges.reloadPage'),
+        mt('main:dialogs.discardChanges.cancel'),
+      ],
       defaultId: 1,
       cancelId: 1,
-      title: 'Discard Changes?',
-      message: `Do you want to reload "${account.name}"?`,
-      detail: 'Changes that you made may not be saved.',
+      title: mt('main:dialogs.discardChanges.title'),
+      message: mt('main:dialogs.discardChanges.message', { name: account.name }),
+      detail: mt('main:dialogs.discardChanges.detail'),
       noLink: true,
     });
     state.isNavConfirmActive = false;

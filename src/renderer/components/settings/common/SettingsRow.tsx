@@ -44,7 +44,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
             <Icon className="w-3.5 h-3.5" />
           </div>
         )}
-        <div className="space-y-0.5 min-w-0 pr-2">
+        <div className="space-y-0.5 min-w-0 pe-2">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[12px] font-medium text-[#e9edef]">{title}</span>
             {badge && (

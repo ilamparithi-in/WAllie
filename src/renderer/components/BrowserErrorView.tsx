@@ -1,4 +1,5 @@
 import React, { useEffect, useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { WifiOff, RotateCw, ShieldAlert } from 'lucide-react';
 import type { WebErrorDetails } from '../../preload';
 
@@ -15,6 +16,7 @@ export const BrowserErrorView: React.FC<BrowserErrorViewProps> = ({
   onRetry,
   onLoadHome,
 }) => {
+  const { t } = useTranslation(['dialogs', 'common']);
   const headingId = useId();
 
   const isCertError =
@@ -58,10 +60,10 @@ export const BrowserErrorView: React.FC<BrowserErrorViewProps> = ({
   const IconComponent = isCertError ? ShieldAlert : WifiOff;
 
   const errorMessage = isCertError
-    ? 'A secure connection could not be established. Check your system date and time settings.'
+    ? t('dialogs:browserError.certErrorMessage')
     : error.errorDescription?.includes('ERR_NAME_NOT_RESOLVED')
-      ? 'The server could not be reached. Check your internet connection or DNS settings.'
-      : 'Make sure your computer has an active internet connection.';
+      ? t('dialogs:browserError.dnsErrorMessage')
+      : t('dialogs:browserError.offlineErrorMessage');
 
   return (
     <section
@@ -79,7 +81,7 @@ export const BrowserErrorView: React.FC<BrowserErrorViewProps> = ({
           id={headingId}
           className="text-base font-normal text-[#e9edef] mb-2 tracking-normal"
         >
-          {isCertError ? 'Security Connection Error' : "Can't connect to WhatsApp Web"}
+          {isCertError ? t('dialogs:browserError.certErrorTitle') : t('dialogs:browserError.connectErrorTitle')}
         </h2>
 
         <p className="text-xs text-[#8696a0] mb-1.5 leading-relaxed">
@@ -87,7 +89,7 @@ export const BrowserErrorView: React.FC<BrowserErrorViewProps> = ({
         </p>
 
         {error.errorDescription && (
-          <p className="text-[11px] text-[#8696a0]/70 font-mono mb-6">
+          <p dir="ltr" className="text-[11px] text-[#8696a0]/70 font-mono mb-6">
             {error.errorDescription} {error.errorCode ? `(${error.errorCode})` : ''}
           </p>
         )}
@@ -100,7 +102,7 @@ export const BrowserErrorView: React.FC<BrowserErrorViewProps> = ({
             className="w-full max-w-[160px] h-9 px-4 bg-[#00a884] hover:bg-[#00c298] disabled:opacity-50 text-[#111b21] font-medium text-xs rounded transition-colors flex items-center justify-center gap-2 focus-visible:ring-2 focus-visible:ring-[#00a884] focus-visible:outline-none"
           >
             {isRetrying && <RotateCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
-            <span>{isRetrying ? 'Retrying...' : 'Retry'}</span>
+            <span>{isRetrying ? t('common:actions.retrying') : t('common:actions.retry')}</span>
           </button>
 
           {isLogoutOrDeepUrl && (
@@ -110,7 +112,7 @@ export const BrowserErrorView: React.FC<BrowserErrorViewProps> = ({
               disabled={isRetrying}
               className="text-xs text-[#00a884] hover:underline font-normal transition-colors focus-visible:ring-2 focus-visible:ring-[#00a884] focus-visible:outline-none"
             >
-              Go to WhatsApp Web home
+              {t('dialogs:browserError.goHome')}
             </button>
           )}
         </div>

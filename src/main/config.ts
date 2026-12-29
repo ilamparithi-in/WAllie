@@ -87,6 +87,7 @@ export function loadSettings(): GlobalSettings {
       return {
         closeToTray: parsed.closeToTray !== false,
         hardwareAcceleration: parsed.hardwareAcceleration !== false,
+        language: typeof parsed.language === 'string' && parsed.language.trim() ? parsed.language.trim() : 'system',
         themeMode: (['system', 'light', 'dark'].includes(parsed.themeMode) ? parsed.themeMode : 'system'),
         appScale: typeof parsed.appScale === 'number' ? parsed.appScale : 100,
         ctrlScrollZoomEnabled: parsed.ctrlScrollZoomEnabled !== false,
@@ -128,6 +129,7 @@ export function loadSettings(): GlobalSettings {
   return {
     closeToTray: true,
     hardwareAcceleration: true,
+    language: 'system',
     themeMode: 'system',
     appScale: 100,
     ctrlScrollZoomEnabled: true,

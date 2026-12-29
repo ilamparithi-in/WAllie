@@ -50,6 +50,12 @@ Ready to write some code?
 5. **Commit your changes** with descriptive commit messages.
 6. **Push to your fork** and open a Pull Request targeting WAllie's `main` branch.
 
+### 4. Translating WAllie
+WAllie and its bundled extensions are translated collaboratively via Weblate:
+- Visit [https://weblate.ilamparithi.dev/projects/wallie/](https://weblate.ilamparithi.dev/projects/wallie/) to translate WAllie core (`src/locales/<lang>/*.json`) and each independent bundled extension (`extensions/<ext>/_locales/<lang>/messages.json`).
+- Keep interpolation placeholders intact (e.g., `{{count}}`, `{{name}}` in WAllie core; `$ERROR$`, `$1` in extensions).
+- Run `node scripts/validate-locales.cjs` before submitting locale JSON changes directly via PR.
+
 ---
 
 ## Code Style & Guidelines

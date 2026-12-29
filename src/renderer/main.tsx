@@ -6,7 +6,25 @@ import { AddAccountApp } from './AddAccountApp';
 import { DisclaimerApp } from './DisclaimerApp';
 import { ProtocolPromptApp } from './ProtocolPromptApp';
 import { AvatarZoomApp } from './AvatarZoomApp';
+import { initRendererI18n, setRendererLocale } from './i18n';
 import './index.css';
+
+// Initialize i18n synchronously with system locale, then sync with main process preference
+initRendererI18n();
+if (window.electronAPI?.getLocaleInfo) {
+  window.electronAPI.getLocaleInfo().then((info) => {
+    if (info?.resolved) {
+      setRendererLocale(info.resolved);
+    }
+  }).catch(() => {});
+}
+if (window.electronAPI?.onLanguageChanged) {
+  window.electronAPI.onLanguageChanged((info) => {
+    if (info?.resolved) {
+      setRendererLocale(info.resolved);
+    }
+  });
+}
 
 // Early theme setup to avoid color flash
 if (window.electronAPI?.getThemeInfo) {

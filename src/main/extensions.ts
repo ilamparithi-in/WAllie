@@ -8,6 +8,8 @@ import { ExtensionInfo, Account } from '../shared/types';
 import { getAccountById, getActiveWindow, getAppIcon, getInitialWindowSize } from './utils';
 import { notificationManager } from './notifications/index';
 import { registerContextMenu } from './views';
+import { getMainLocale, mt } from './i18n';
+import { resolveManifestMessage } from './extensionLocale';
 
 const EXTENSIONS_BASE = path.join(app.getPath('userData'), 'extensions');
 
@@ -108,13 +110,16 @@ export function syncBuiltinExtensionsForAccount(account: Account): boolean {
           (e) => e.id === extId || path.resolve(e.path) === path.resolve(extDir)
         );
 
+        const resolvedName = resolveManifestMessage(extDir, manifest, manifest.name, getMainLocale());
+        const resolvedDesc = resolveManifestMessage(extDir, manifest, manifest.description, getMainLocale());
+
         if (existing) {
           existing.isBuiltIn = true;
           existing.source = 'builtin';
           existing.path = extDir;
-          existing.name = manifest.name || existing.name;
+          existing.name = resolvedName || existing.name;
           existing.version = manifest.version || existing.version;
-          existing.description = manifest.description || existing.description || '';
+          existing.description = resolvedDesc || existing.description || '';
           existing.hasPopup = hasPopup;
           existing.popupPath = popupPath;
           existing.iconDataUrl = iconDataUrl;
@@ -122,9 +127,9 @@ export function syncBuiltinExtensionsForAccount(account: Account): boolean {
         } else {
           account.extensions.push({
             id: extId,
-            name: manifest.name || entry.name,
+            name: resolvedName || entry.name,
             version: manifest.version || '1.0.0',
-            description: manifest.description || '',
+            description: resolvedDesc || '',
             path: extDir,
             enabled: true,
             source: 'builtin',
@@ -607,21 +612,24 @@ export async function showExtensionPermissionWarning(
       detail += `Content scripts on: ${contentScriptHosts.join(', ')}\n`;
     }
     if (!detail) {
-      detail = 'This extension requests no special permissions.';
+      detail = mt('main:dialogs.extensionPermissions.noSpecialPermissions');
     }
     
     const warningPrefix = hasDangerous
-      ? '⚠️ WARNING: This extension requests powerful permissions that could access your WhatsApp data.\n\n'
+      ? `${mt('main:dialogs.extensionPermissions.dangerousWarning')}\n\n`
       : '';
     
     const choice = await dialog.showMessageBox(parentWindow, {
       type: hasDangerous ? 'warning' : 'question',
-      buttons: ['Cancel', 'Install Anyway'],
+      buttons: [
+        mt('main:dialogs.extensionPermissions.cancel'),
+        mt('main:dialogs.extensionPermissions.installAnyway'),
+      ],
       defaultId: 0,
       cancelId: 0,
-      title: 'Extension Permissions',
-      message: `Install "${extensionName}"?`,
-      detail: warningPrefix + detail + '\n\nOnly install extensions you trust.',
+      title: mt('main:dialogs.extensionPermissions.title'),
+      message: mt('main:dialogs.extensionPermissions.message', { name: extensionName }),
+      detail: warningPrefix + detail + `\n\n${mt('main:dialogs.extensionPermissions.trustFooter')}`,
     });
     
     return choice.response === 1;
@@ -645,11 +653,13 @@ export async function importExtension(
     properties = ['openDirectory'];
   } else {
     properties = ['openFile'];
-    filters = [{ name: 'Chrome Extension Archive', extensions: ['zip', 'crx'] }];
+    filters = [{ name: mt('main:dialogs.importExtension.filterArchive'), extensions: ['zip', 'crx'] }];
   }
 
   const result = await dialog.showOpenDialog(targetWin, {
-    title: importType === 'folder' ? 'Import Unpacked Extension Folder' : 'Import Extension ZIP/CRX File',
+    title: importType === 'folder'
+      ? mt('main:dialogs.importExtension.titleFolder')
+      : mt('main:dialogs.importExtension.titleArchive'),
     properties,
     filters
   });
@@ -700,9 +710,9 @@ export async function importExtension(
 
     const newExtension: ExtensionInfo = {
       id: extId,
-      name: manifest.name || 'Unnamed Extension',
+      name: resolveManifestMessage(targetDir, manifest, manifest.name, getMainLocale()) || mt('main:dialogs.importExtension.unnamed'),
       version: manifest.version || '1.0.0',
-      description: manifest.description || '',
+      description: resolveManifestMessage(targetDir, manifest, manifest.description, getMainLocale()) || '',
       path: targetDir,
       enabled: true,
       hasPopup,
@@ -746,7 +756,10 @@ export async function importExtension(
         safeDeleteExtensionDir(targetDir);
       } catch (_) {}
     }
-    dialog.showErrorBox('Extension Import Error', err.message || 'An unknown error occurred during import.');
+    dialog.showErrorBox(
+      mt('main:dialogs.importExtension.errorTitle'),
+      err.message || mt('main:dialogs.importExtension.unknownImportError')
+    );
     throw err;
   }
 
@@ -799,9 +812,9 @@ export async function installWebStoreExtension(accountId: string, urlOrId: strin
 
     const newExtension: ExtensionInfo = {
       id: extensionId,
-      name: manifest.name || 'Unnamed Extension',
+      name: resolveManifestMessage(targetDir, manifest, manifest.name, getMainLocale()) || mt('main:dialogs.importExtension.unnamed'),
       version: manifest.version || '1.0.0',
-      description: manifest.description || '',
+      description: resolveManifestMessage(targetDir, manifest, manifest.description, getMainLocale()) || '',
       path: targetDir,
       enabled: true,
       source: 'webstore',
@@ -853,7 +866,10 @@ export async function installWebStoreExtension(accountId: string, urlOrId: strin
     }
   } catch (err: any) {
     console.error(`Failed to install Chrome Web Store extension ${extensionId}:`, err);
-    dialog.showErrorBox('Extension Install Error', err.message || 'An unknown error occurred during download.');
+    dialog.showErrorBox(
+      mt('main:dialogs.importExtension.installErrorTitle'),
+      err.message || mt('main:dialogs.importExtension.unknownInstallError')
+    );
     throw err;
   }
 
@@ -1090,7 +1106,8 @@ export async function checkForWebStoreUpdates(targetAccountId?: string): Promise
           fs.renameSync(tmpDir, ext.path);
 
           ext.version = newVersion;
-          if (manifest.name) ext.name = manifest.name;
+          if (manifest.name) ext.name = resolveManifestMessage(ext.path, manifest, manifest.name, getMainLocale());
+          if (manifest.description) ext.description = resolveManifestMessage(ext.path, manifest, manifest.description, getMainLocale());
 
           if (view && accountSession && ext.enabled) {
             prepareExtensionForElectron(ext.path);
@@ -1120,8 +1137,11 @@ export async function checkForWebStoreUpdates(targetAccountId?: string): Promise
     state.mainWindow?.webContents.send('account:list-changed', state.accounts, state.activeAccountId);
     try {
       await notificationManager.notify({
-        title: 'Extensions Updated',
-        body: `Updated ${updatedCount} extension${updatedCount > 1 ? 's' : ''}: ${updatedList.join(', ')}`,
+        title: mt('main:notifications.extensionsUpdatedTitle'),
+        body: mt('main:notifications.extensionsUpdatedBody', {
+          count: updatedCount,
+          list: updatedList.join(', '),
+        }),
       });
     } catch (notifErr) {
       console.warn('Failed to send extension update notification:', notifErr);

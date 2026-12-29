@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Minus, Square, Copy, X, Settings, Plus, RotateCw, Code, Bell, ChevronDown, Puzzle } from 'lucide-react';
 import type { AccountInfo } from '../../preload';
 
@@ -15,6 +16,7 @@ export const Titlebar: React.FC<TitlebarProps> = ({
   isDisclaimerAccepted = true,
   onOpenAddAccount,
 }) => {
+  const { t } = useTranslation(['dialogs', 'common']);
   const isMac = typeof window !== 'undefined' && window.electronAPI?.platform === 'darwin';
   const [accounts, setAccounts] = useState<AccountInfo[]>([]);
   const [activeId, setActiveId] = useState<string>('');
@@ -324,10 +326,10 @@ export const Titlebar: React.FC<TitlebarProps> = ({
       {/* Left: App Logo & Account Tabs / Dropdown */}
       <div
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-        className={`flex items-center h-full min-w-0 flex-shrink-0 ${showTrafficLightSpacer ? 'pl-0' : 'pl-2'} gap-1`}
+        className={`flex items-center h-full min-w-0 flex-shrink-0 ${showTrafficLightSpacer ? 'ps-0' : 'ps-2'} gap-1`}
       >
         {/* Branding Icon */}
-        <div className="flex items-center justify-center pr-1.5 flex-shrink-0" title="WAllie">
+        <div className="flex items-center justify-center pe-1.5 flex-shrink-0" title="WAllie">
           <img src="./icon.png" alt="WAllie" className="w-4 h-4 object-contain" />
         </div>
 
@@ -499,9 +501,9 @@ export const Titlebar: React.FC<TitlebarProps> = ({
                 onClick={handleAddAccount}
                 onMouseDown={(e) => e.preventDefault()}
                 tabIndex={-1}
-                title="Add Account Instance"
+                title={t('dialogs:titlebar.addAccountTooltip')}
                 style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-                className="flex items-center justify-center w-5 h-5 rounded hover:bg-[#202c33] text-[#8696a0] hover:text-[#00a884] transition-colors ml-0.5 focus:outline-none"
+                className="flex items-center justify-center w-5 h-5 rounded hover:bg-[#202c33] text-[#8696a0] hover:text-[#00a884] transition-colors ms-0.5 focus:outline-none"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -520,7 +522,7 @@ export const Titlebar: React.FC<TitlebarProps> = ({
       <div
         ref={rightSectionRef}
         style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
-        className={`flex items-center h-full gap-0.5 flex-shrink-0 ${isMac ? 'pr-2' : ''}`}
+        className={`flex items-center h-full gap-0.5 flex-shrink-0 ${isMac ? 'pe-2' : ''}`}
       >
         {isDisclaimerAccepted && (
           <>
@@ -533,7 +535,7 @@ export const Titlebar: React.FC<TitlebarProps> = ({
                 }}
                 onMouseDown={(e) => e.preventDefault()}
                 tabIndex={-1}
-                title="Zoom level active. Click to reset to 100%"
+                title={t('dialogs:titlebar.resetZoom')}
                 style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
                 className={`flex items-center justify-center px-1.5 h-[18px] rounded text-[10px] font-extrabold tracking-wide transition-all duration-200 focus:outline-none ${showFlash
                   ? 'bg-[#00a884] text-[#111b21] scale-105 shadow-md'
@@ -553,7 +555,7 @@ export const Titlebar: React.FC<TitlebarProps> = ({
                 }}
                 onMouseDown={(e) => e.preventDefault()}
                 tabIndex={-1}
-                title="Refresh WhatsApp Web"
+                title={t('dialogs:titlebar.refreshWhatsApp')}
                 style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
                 className="flex items-center justify-center w-7 h-[28px] hover:bg-[#202c33] text-[#8696a0] hover:text-[#e9edef] transition-colors focus:outline-none"
               >
@@ -570,7 +572,7 @@ export const Titlebar: React.FC<TitlebarProps> = ({
                 }}
                 onMouseDown={(e) => e.preventDefault()}
                 tabIndex={-1}
-                title="Toggle Developer Tools"
+                title={t('dialogs:titlebar.devToolsTooltip')}
                 style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
                 className="flex items-center justify-center w-7 h-[28px] hover:bg-[#202c33] text-[#8696a0] hover:text-[#e9edef] transition-colors focus:outline-none"
               >
@@ -587,7 +589,7 @@ export const Titlebar: React.FC<TitlebarProps> = ({
                 }}
                 onMouseDown={(e) => e.preventDefault()}
                 tabIndex={-1}
-                title="Notification History"
+                title={t('dialogs:titlebar.notificationHistory')}
                 style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
                 className="flex items-center justify-center w-7 h-[28px] hover:bg-[#202c33] text-[#8696a0] hover:text-[#e9edef] transition-colors focus:outline-none cursor-pointer"
               >
@@ -638,7 +640,7 @@ export const Titlebar: React.FC<TitlebarProps> = ({
                 }}
                 onMouseDown={(e) => e.preventDefault()}
                 tabIndex={-1}
-                title="Extensions"
+                title={t('dialogs:titlebar.extensions')}
                 style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
                 className="flex items-center justify-center w-7 h-[28px] hover:bg-[#202c33] active:scale-95 text-[#8696a0] hover:text-[#00a884] transition-all focus:outline-none cursor-pointer"
               >
@@ -654,7 +656,7 @@ export const Titlebar: React.FC<TitlebarProps> = ({
               }}
               onMouseDown={(e) => e.preventDefault()}
               tabIndex={-1}
-              title="Settings (Extensions, CSS, Storage, History)"
+              title={t('dialogs:titlebar.settingsTooltip')}
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
               className="flex items-center justify-center w-7 h-[28px] hover:bg-[#202c33] text-[#8696a0] hover:text-[#e9edef] transition-colors focus:outline-none"
             >
@@ -673,7 +675,7 @@ export const Titlebar: React.FC<TitlebarProps> = ({
               onClick={handleMinimize}
               onMouseDown={(e) => e.preventDefault()}
               tabIndex={-1}
-              title="Minimize"
+              title={t('dialogs:titlebar.minimize')}
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
               className="flex items-center justify-center w-7 h-[28px] hover:bg-[#202c33] text-[#8696a0] hover:text-[#e9edef] transition-colors focus:outline-none"
             >
@@ -683,7 +685,7 @@ export const Titlebar: React.FC<TitlebarProps> = ({
               onClick={handleMaximize}
               onMouseDown={(e) => e.preventDefault()}
               tabIndex={-1}
-              title={isMaximized ? 'Restore' : 'Maximize'}
+              title={isMaximized ? t('dialogs:titlebar.restore') : t('dialogs:titlebar.maximize')}
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
               className="flex items-center justify-center w-7 h-[28px] hover:bg-[#202c33] text-[#8696a0] hover:text-[#e9edef] transition-colors focus:outline-none"
             >
@@ -693,7 +695,7 @@ export const Titlebar: React.FC<TitlebarProps> = ({
               onClick={handleClose}
               onMouseDown={(e) => e.preventDefault()}
               tabIndex={-1}
-              title={closeToTray ? 'Minimize to Tray' : 'Close'}
+              title={closeToTray ? t('dialogs:titlebar.minimizeToTray') : t('dialogs:titlebar.close')}
               style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
               className="titlebar-close-btn flex items-center justify-center w-8 h-[28px] hover:bg-[#ea4335] text-[#8696a0] hover:text-white transition-colors focus:outline-none"
             >
@@ -732,7 +734,7 @@ export const Titlebar: React.FC<TitlebarProps> = ({
             )}
           </div>
         ))}
-        <div className="w-5 h-5 ml-0.5" />
+        <div className="w-5 h-5 ms-0.5" />
       </div>
     </header>
   );
